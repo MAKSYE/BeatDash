@@ -3,79 +3,103 @@ using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour
 {
-    [Header("Movement Settings")]
+    [Header("Movement")]
     public float moveSpeed = 8f;
-    public float jumpForce = 16f;
+    public float jumpForce = 13f;
+
+    [Header("Visual & Rotation")]
+    public Transform visualModel;
+    public float rotationSpeed = 450f;
 
     [Header("Ground Check")]
-    public Transform groundCheck;
-    public float checkRadius = 0.2f;
-    public LayerMask groundLayer;
+    public float checkDistance = 0.55f;
+    private bool isGrounded;
 
     private Rigidbody2D rb;
-    private bool isGrounded;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        rb.freezeRotation = true;
+
+        if (visualModel == null && transform.childCount > 0)
+        {
+            visualModel = transform.GetChild(0);
+        }
     }
 
     void Update()
     {
-        isGrounded = Physics2D.OverlapCircle(groundCheck.position, checkRadius, groundLayer);
+        rb.linearVelocity = new Vector2(moveSpeed, rb.linearVelocity.y);
+
+        Vector2 leftRay = new Vector2(transform.position.x - 0.4f, transform.position.y);
+        Vector2 rightRay = new Vector2(transform.position.x + 0.4f, transform.position.y);
+
+        RaycastHit2D hitLeft = Physics2D.Raycast(leftRay, Vector2.down, checkDistance);
+        RaycastHit2D hitRight = Physics2D.Raycast(rightRay, Vector2.down, checkDistance);
+
+        isGrounded = (hitLeft.collider != null && !hitLeft.collider.CompareTag("Spike")) ||
+                     (hitRight.collider != null && !hitRight.collider.CompareTag("Spike"));
 
         if ((Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0)) && isGrounded)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
         }
+
+        if (visualModel != null)
+        {
+            if (!isGrounded)
+            {
+                visualModel.Rotate(Vector3.forward, -rotationSpeed * Time.deltaTime);
+            }
+            else
+            {
+                Vector3 rot = visualModel.eulerAngles;
+                rot.z = Mathf.Round(rot.z / 90f) * 90f;
+                visualModel.eulerAngles = rot;
+            }
+        }
     }
 
-    void FixedUpdate()
-    {
-        rb.linearVelocity = new Vector2(moveSpeed, rb.linearVelocity.y);
-    }
-
-    // Спрацьовує, якщо в шипа увімкнено Is Trigger
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Spike"))
         {
             RestartGame();
         }
+        else if (other.CompareTag("Coin"))
+        {
+            if (CoinManager.instance != null)
+            {
+                CoinManager.instance.AddCoin();
+            }
+            Destroy(other.gameObject);
+        }
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        // Якщо зіткнулися з шипом
         if (collision.gameObject.CompareTag("Spike"))
         {
             RestartGame();
             return;
         }
 
-        // Перевірка удару об бічну стінку будь-якого твердого блоку
-        foreach (ContactPoint2D contact in collision.contacts)
+        if (!collision.gameObject.CompareTag("Ground"))
         {
-            // Якщо нормаль удару спрямована вліво (кубик вдарився передньою стороною об перешкоду)
-            if (contact.normal.x < -0.5f)
+            foreach (ContactPoint2D contact in collision.contacts)
             {
-                RestartGame();
-                return;
+                if (contact.normal.x < -0.7f)
+                {
+                    RestartGame();
+                    return;
+                }
             }
         }
     }
 
-    private void RestartGame()
+    public void RestartGame()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
-    private void OnDrawGizmosSelected()
-    {
-        if (groundCheck != null)
-        {
-            Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(groundCheck.position, checkRadius);
-        }
     }
 }
