@@ -34,7 +34,7 @@ public class PlayerController : MonoBehaviour
     public float shipFall = 40f;          // прискорення вниз, коли кнопку відпущено
     public float shipMaxSpeed = 10f;      // обмеження вертикальної швидкості
     public float shipRotationLerp = 12f;  // наскільки швидко корабель повертається носом
-    public float shipHitboxScale = 0.8f;  // у кораблі хітбокси трохи менші
+    public float shipHitboxScale = 0.8f;  // запасний варіант, якщо нижче розмір = 0
     public float shipSlideDepth = 0.25f;  // наскільки виступ може заходити в корабель зверху/знизу, щоб той ковзав, а не вмирав
 
     [Header("Ship Hitboxes (0 = брати розмір куба × Ship Hitbox Scale)")]
@@ -60,6 +60,17 @@ public class PlayerController : MonoBehaviour
     public float ceilingY = 12f;          // вище цієї висоти: куб вмирає, корабель/UFO впираються в "стелю"
     public float killFloorY = -10f;       // нижче цієї висоти гравець вмирає (випав за рівень)
 
+    [Header("Practice Mode")]
+    public KeyCode togglePracticeKey = KeyCode.P;   // увімк/вимк практику (вимкнення перезапускає рівень)
+    public KeyCode placeCheckpointKey = KeyCode.Z;  // поставити чекпоінт
+    public KeyCode removeCheckpointKey = KeyCode.X; // видалити останній чекпоінт
+    public float practiceRespawnDelay = 0.5f;       // пауза після смерті в практиці
+    public Color checkpointColor = new Color(0.2f, 1f, 0.3f, 1f);
+    public bool showPracticeHint = true;            // тимчасова підказка на екрані (OnGUI)
+
+    [Header("Debug")]
+    public bool logDeaths = true;         // пише в Console причину кожної смерті
+
     private Rigidbody2D rb;
     private AudioSource audioSource;
 
@@ -75,6 +86,11 @@ public class PlayerController : MonoBehaviour
     public PlayerMode Mode { get { return mode; } }
 
     private bool isGrounded;
+
+    private float lastGroundedTime = -10f;   // коли востаннє були на землі (для coyote time)
+    private const float CoyoteTime = 0.05f;  // скільки після сходу з блока ще можна стрибнути й куб не крутиться
+    private const float GroundVelTolerance = 0.5f;  // менша за це вертикальна швидкість вважається "стоїмо"
+    private const float VisualGroundGrace = 0.03f; // для обертання: лише щоб не тремтіло між фізичними кроками
     private bool isLevelComplete = false;
     private bool isDead = false;
 
@@ -92,6 +108,31 @@ public class PlayerController : MonoBehaviour
 
     // Орби, у зоні яких зараз знаходиться гравець
     private readonly List<GameObject> orbsInZone = new List<GameObject>();
+
+    // ---------- ПРАКТИКА ----------
+    // static, щоб режим переживав перезавантаження сцени (смерть без чекпоінтів)
+    private static bool practiceActive = false;
+    public static bool PracticeActive { get { return practiceActive; } }
+
+    private class Checkpoint
+    {
+        public Vector2 pos;
+        public float vy;
+        public PlayerMode mode;
+        public int gravityDir;
+        public float musicTime;
+        public GameObject marker;
+    }
+
+    private readonly List<Checkpoint> checkpoints = new List<Checkpoint>();
+    private static Sprite checkpointSprite;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        practiceActive = false;   // на випадок вимкненого Domain Reload
+        checkpointSprite = null;
+    }
 
     void Start()
     {
@@ -243,6 +284,14 @@ public class PlayerController : MonoBehaviour
     {
         if (isLevelComplete || isDead || PauseMenu.isPaused) return;
 
+        // практика: клавіші (кнопку в меню можна повісити на SetPractice)
+        if (Input.GetKeyDown(togglePracticeKey)) SetPractice(!practiceActive);
+        if (practiceActive)
+        {
+            if (Input.GetKeyDown(placeCheckpointKey)) PlaceCheckpoint();
+            if (Input.GetKeyDown(removeCheckpointKey)) RemoveLastCheckpoint();
+        }
+
         bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
         jumpHeld = Input.GetKey(KeyCode.Space) || (Input.GetMouseButton(0) && !overUI);
@@ -284,10 +333,14 @@ public class PlayerController : MonoBehaviour
         float vy = rb.linearVelocity.y;
         float orbVy;
 
-        if (jumpHeld && isGrounded)
+        bool canGroundJump = Time.time - lastGroundedTime <= CoyoteTime;
+
+        if ((jumpHeld || jumpBufferTimer > 0f) && canGroundJump)
         {
-            // Утримання кнопки на землі = автострибок, як у GD
+            // Утримання або свіже натискання на землі (чи майже на землі) = стрибок
             vy = jumpForce * gravityDir;
+            lastGroundedTime = -10f;   // щоб не стрибнути двічі в межах coyote time
+            jumpBufferTimer = 0f;
         }
         else if (!isGrounded && TryUseOrb(out orbVy))
         {
@@ -369,7 +422,8 @@ public class PlayerController : MonoBehaviour
         bool tooHigh = mode == PlayerMode.Cube && y > ceilingY;
         bool tooLow = y < killFloorY;
 
-        if (tooHigh || tooLow) Die();
+        if (tooHigh) Die("вище Ceiling Y (y=" + y.ToString("F2") + ")");
+        else if (tooLow) Die("нижче Kill Floor Y (y=" + y.ToString("F2") + ")");
     }
 
     void OnDrawGizmosSelected()
@@ -426,8 +480,11 @@ public class PlayerController : MonoBehaviour
                 || Physics2D.Raycast(right, dir, 0.08f, groundLayer).collider != null;
 
         // не вважаємо землею, поки куб ще летить "угору" відносно гравітації
-        isGrounded = hit && rb.linearVelocity.y * gravityDir <= 0.01f;
+        isGrounded = hit && rb.linearVelocity.y * gravityDir <= GroundVelTolerance;
 
+        if (isGrounded) lastGroundedTime = Time.time;
+        if (hit && !isGrounded)
+        Debug.Log("[Ground] промінь бачить землю, але vy=" + rb.linearVelocity.y.ToString("F3"));
         Debug.DrawRay(left,  dir * 0.08f, isGrounded ? Color.green : Color.red);
         Debug.DrawRay(right, dir * 0.08f, isGrounded ? Color.green : Color.red);
     }
@@ -453,7 +510,9 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        if (!isGrounded)
+        bool onGround = Time.time - lastGroundedTime <= VisualGroundGrace;
+
+        if (!onGround)
         {
             visualModel.Rotate(Vector3.forward, -rotationSpeed * gravityDir * Time.deltaTime);
         }
@@ -499,7 +558,7 @@ public class PlayerController : MonoBehaviour
             {
                 if (contact.normal.x < -0.6f && !TrySlideShip(collision.collider.bounds, me, ref lifted))
                 {
-                    Die();
+                    Die(mode + ": стіна/глибокий виступ, об'єкт '" + collision.gameObject.name + "'");
                     return;
                 }
                 continue;
@@ -509,7 +568,7 @@ public class PlayerController : MonoBehaviour
             if (mode == PlayerMode.Cube && gravityFlipGrace <= 0f
                 && contact.normal.y * gravityDir < -0.6f)
             {
-                Die();
+                Die("удар об стелю, об'єкт '" + collision.gameObject.name + "'");
                 return;
             }
 
@@ -527,7 +586,7 @@ public class PlayerController : MonoBehaviour
                 if (stepUp <= allowed)
                 {
                     // підсаджуємо тільки коли гравець не летить "угору"
-                    if (rb.linearVelocity.y * gravityDir <= 0.01f)
+                    if (rb.linearVelocity.y * gravityDir <= GroundVelTolerance)
                     {
                         float dropPerStep = Mathf.Abs(Physics2D.gravity.y * rb.gravityScale)
                                             * Time.fixedDeltaTime * Time.fixedDeltaTime;
@@ -544,7 +603,8 @@ public class PlayerController : MonoBehaviour
                 }
 
                 // блок занадто високий: смерть
-                Die();
+                Die("бічний удар об '" + collision.gameObject.name + "': stepUp=" + stepUp.ToString("F3")
+                    + " > allowed=" + allowed.ToString("F2") + " (grounded=" + isGrounded + ")");
                 return;
             }
         }
@@ -600,7 +660,7 @@ public class PlayerController : MonoBehaviour
 
         if (other.CompareTag("Spike"))
         {
-            Die();
+            Die("шип '" + other.gameObject.name + "'");
         }
         else if (other.CompareTag("Coin"))
         {
@@ -628,6 +688,131 @@ public class PlayerController : MonoBehaviour
         {
             orbsInZone.Remove(other.gameObject);
         }
+    }
+
+    // ---------- ПРАКТИКА: ЧЕКПОІНТИ ----------
+
+    // Публічний: можна повісити на кнопку в PauseMenu
+    public void SetPractice(bool on)
+    {
+        if (on == practiceActive) return;
+        practiceActive = on;
+
+        if (!on)
+        {
+            ClearCheckpoints();
+            RestartGame();   // вихід із практики = рівень з початку, як у GD
+        }
+    }
+
+    public void PlaceCheckpoint()
+    {
+        if (!practiceActive || isDead || isLevelComplete) return;
+
+        Checkpoint cp = new Checkpoint();
+        cp.pos = rb.position;
+        cp.vy = rb.linearVelocity.y;
+        cp.mode = mode;
+        cp.gravityDir = gravityDir;
+        cp.musicTime = GetMusicTime();
+        cp.marker = CreateCheckpointMarker(cp.pos);
+        checkpoints.Add(cp);
+    }
+
+    public void RemoveLastCheckpoint()
+    {
+        if (checkpoints.Count == 0) return;
+
+        Checkpoint last = checkpoints[checkpoints.Count - 1];
+        if (last.marker != null) Destroy(last.marker);
+        checkpoints.RemoveAt(checkpoints.Count - 1);
+    }
+
+    private void ClearCheckpoints()
+    {
+        foreach (Checkpoint cp in checkpoints)
+            if (cp.marker != null) Destroy(cp.marker);
+        checkpoints.Clear();
+    }
+
+    // Зелений ромб на місці чекпоінта (спрайт створюється кодом)
+    private GameObject CreateCheckpointMarker(Vector2 pos)
+    {
+        if (checkpointSprite == null)
+        {
+            Texture2D tex = new Texture2D(4, 4);
+            Color[] px = new Color[16];
+            for (int i = 0; i < px.Length; i++) px[i] = Color.white;
+            tex.SetPixels(px);
+            tex.filterMode = FilterMode.Point;
+            tex.Apply();
+            checkpointSprite = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f); // 1 юніт
+        }
+
+        GameObject go = new GameObject("Checkpoint");
+        go.transform.position = new Vector3(pos.x, pos.y, 0f);
+        go.transform.rotation = Quaternion.Euler(0f, 0f, 45f);
+        go.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
+
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = checkpointSprite;
+        sr.color = checkpointColor;
+        sr.sortingOrder = 0;
+        return go;
+    }
+
+    private float GetMusicTime()
+    {
+        if (Camera.main == null) return 0f;
+        AudioSource bg = Camera.main.GetComponent<AudioSource>();
+        return bg != null ? bg.time : 0f;
+    }
+
+    // Відновлює гравця на останньому чекпоінті з тим самим режимом, гравітацією й швидкістю
+    private void RespawnAtCheckpoint(Checkpoint cp)
+    {
+        isDead = false;
+        rb.simulated = true;
+
+        SetMode(cp.mode);
+        SetGravity(cp.gravityDir);
+
+        rb.position = cp.pos;
+        transform.position = new Vector3(cp.pos.x, cp.pos.y, transform.position.z);
+        rb.linearVelocity = new Vector2(moveSpeed, cp.vy);
+        rb.angularVelocity = 0f;
+
+        orbsInZone.Clear();
+        jumpBufferTimer = 0f;
+        holdConsumed = true;
+        isGrounded = false;
+        gravityFlipGrace = GravityFlipGraceTime;   // щоб стара "стеля" одразу не вбила
+
+        if (visualModel != null)
+        {
+            visualModel.gameObject.SetActive(true);
+            visualModel.localRotation = Quaternion.identity;
+        }
+
+        // музика з моменту чекпоінта
+        if (Camera.main != null)
+        {
+            AudioSource bg = Camera.main.GetComponent<AudioSource>();
+            if (bg != null)
+            {
+                bg.time = cp.musicTime;
+                bg.Play();
+            }
+        }
+    }
+
+    void OnGUI()
+    {
+        if (!showPracticeHint || !practiceActive) return;
+
+        GUI.Label(new Rect(10f, 10f, 520f, 24f),
+            "PRACTICE | " + placeCheckpointKey + ": чекпоінт | " + removeCheckpointKey + ": видалити | "
+            + togglePracticeKey + ": вийти | чекпоінтів: " + checkpoints.Count);
     }
 
     // ---------- ФІНІШ / СМЕРТЬ ----------
@@ -659,9 +844,19 @@ public class PlayerController : MonoBehaviour
         if (GameManager.instance != null) GameManager.instance.ShowLevelComplete();
     }
 
-    public void Die()
+    // reason необов'язковий: старі виклики Die() без аргументів працюють як раніше
+    public void Die(string reason = "")
     {
         if (isDead) return;
+
+        if (logDeaths)
+        {
+            Debug.Log("[Death] " + (string.IsNullOrEmpty(reason) ? "(причина не вказана)" : reason)
+                + " | mode=" + mode + " grounded=" + isGrounded + " gravityDir=" + gravityDir
+                + " pos=" + rb.position + " vel=" + rb.linearVelocity
+                + " | dt=" + Time.deltaTime.ToString("F3") + " (" + (1f / Mathf.Max(Time.unscaledDeltaTime, 0.0001f)).ToString("F0") + " FPS)");
+        }
+
         StartCoroutine(DeathRoutine());
     }
 
@@ -692,9 +887,17 @@ public class PlayerController : MonoBehaviour
             audioSource.PlayOneShot(deathSound);
         }
 
-        yield return new WaitForSeconds(1.0f);
+        bool toCheckpoint = practiceActive && checkpoints.Count > 0;
+        yield return new WaitForSeconds(practiceActive ? practiceRespawnDelay : 1.0f);
 
-        RestartGame();
+        if (toCheckpoint)
+        {
+            RespawnAtCheckpoint(checkpoints[checkpoints.Count - 1]);
+        }
+        else
+        {
+            RestartGame();
+        }
     }
 
     public void RestartGame()
