@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 13312, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: HalfSquare
+  m_Name: RegularPlatform01_0
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.Tilemaps.Tile
-  m_Sprite: {fileID: 229215520534054086, guid: 2526a559914e3ad43931a820827c67f0, type: 3}
+  m_Sprite: {fileID: 3787390808643081465, guid: 1a6ce6317a595714aac3f0a5bfb7b2a2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1

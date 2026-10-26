@@ -15,6 +15,15 @@ public class LevelProgress : MonoBehaviour
     private float startX;
     private float fullDistance;
 
+    // Поточний прогрес 0-100 (його читає LevelStatsTracker для статистики)
+    public float Percent { get; private set; }
+
+    // true, якщо Player і FinishLine призначені й відстань коректна
+    public bool IsValid
+    {
+        get { return player != null && finishLine != null && fullDistance > 0f; }
+    }
+
     void Start()
     {
         if (player != null && finishLine != null)
@@ -36,9 +45,10 @@ public class LevelProgress : MonoBehaviour
 
         // Рахуємо скільки гравець пройшов по осі X
         float currentDistance = player.position.x - startX;
-        
+
         // Вираховуємо прогрес від 0 до 1 (Clamp01 не дасть значенню вийти за ці межі)
         float progress = Mathf.Clamp01(currentDistance / fullDistance);
+        Percent = progress * 100f;
 
         // Оновлюємо UI смужку
         if (progressBarFill != null)
@@ -46,10 +56,12 @@ public class LevelProgress : MonoBehaviour
             progressBarFill.fillAmount = progress;
         }
 
-        // Оновлюємо текст у відсотках
+        // Оновлюємо текст у відсотках.
+        // FloorToInt (а не RoundToInt), щоб 99.6% не показувало 100%, поки рівень не пройдено;
+        // так само відсотки рахуються і в статистиці.
         if (progressText != null)
         {
-            int percent = Mathf.RoundToInt(progress * 100f);
+            int percent = Mathf.FloorToInt(Percent);
             progressText.text = percent + "%";
         }
     }

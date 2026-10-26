@@ -13,7 +13,8 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = 1f;
         AudioListener.pause = false; // Переконуємося, що звук увімкнений на старті
         isPaused = false;
-        
+        Cursor.visible = false;      // під час гри курсор схований
+
         if (pauseMenuUI != null)
         {
             pauseMenuUI.SetActive(false);
@@ -41,6 +42,7 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = 1f;
         AudioListener.pause = false; // Відновлюємо відтворення музики
         isPaused = false;
+        Cursor.visible = false;      // знову ховаємо курсор
     }
 
     public void Pause()
@@ -49,6 +51,7 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = 0f;
         AudioListener.pause = true; // Ставимо всі звуки і музику на паузу
         isPaused = true;
+        Cursor.visible = true;      // у меню курсор потрібен
     }
 
     public void Restart()
@@ -64,6 +67,7 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = 1f;
         AudioListener.pause = false; // Обов'язково вмикаємо звук перед переходом у меню
         isPaused = false;
+        Cursor.visible = true;       // у головному меню курсор потрібен
         SceneManager.LoadScene(menuSceneName);
     }
 }
