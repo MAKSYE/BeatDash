@@ -128,10 +128,10 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape:
-      - - {x: -14, y: -39}
-        - {x: 14, y: -39}
-        - {x: 14, y: 19}
-        - {x: -14, y: 19}
+      - - {x: -15, y: -47}
+        - {x: 15, y: -47}
+        - {x: 15, y: 17}
+        - {x: -14, y: 17}
       tessellationDetail: 0
       bones: []
       spriteID: 46e9403b9fd043e30800000000000000

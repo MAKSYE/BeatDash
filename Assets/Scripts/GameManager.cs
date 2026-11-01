@@ -15,6 +15,10 @@ public class GameManager : MonoBehaviour
     [Tooltip("Куди веде кнопка Меню (наприклад, LevelSelect). Якщо сцени немає в Build Settings, відкривається сцена з індексом 0")]
     public string menuSceneName = "LevelSelect";
 
+    [Header("Звуки")]
+    public AudioClip levelCompleteSound;   // звук, коли з'являється панель перемоги
+    public AudioClip gameOverSound;        // звук, коли з'являється панель програшу (платформер)
+
     [Header("Музика")]
     public float musicFadeTime = 1.5f;    // за скільки секунд музика затихає після проходження рівня (0 = обірвати одразу)
 
@@ -42,6 +46,7 @@ public class GameManager : MonoBehaviour
     {
         Cursor.visible = true;   // на екрані перемоги курсор потрібен для кнопок
         StartCoroutine(FadeOutMusic());
+        UISound.Play(levelCompleteSound);
 
         // зараховуємо проходження (у практиці не рахується)
         if (!PlayerController.PracticeActive)
@@ -79,6 +84,8 @@ public class GameManager : MonoBehaviour
     public void ShowGameOver()
     {
         Cursor.visible = true;   // на екрані програшу курсор потрібен для кнопок
+
+        UISound.Play(gameOverSound);
 
         if (gameOverPanel != null)
         {

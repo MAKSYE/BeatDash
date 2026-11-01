@@ -65,15 +65,19 @@ public partial class PlayerController
                 break;
         }
 
+        // при русі вліво зсув по X дзеркалиться разом із гравцем
+        Vector2 so = solidBaseOffset + solidExtra;
+        Vector2 to = triggerBaseOffset + triggerExtra;
+
         if (solidBox != null)
         {
             solidBox.size = solidSize;
-            solidBox.offset = solidBaseOffset + solidExtra;
+            solidBox.offset = new Vector2(so.x * moveDir, so.y);
         }
         if (triggerBox != null)
         {
             triggerBox.size = triggerSize;
-            triggerBox.offset = triggerBaseOffset + triggerExtra;
+            triggerBox.offset = new Vector2(to.x * moveDir, to.y);
         }
     }
 
@@ -91,6 +95,28 @@ public partial class PlayerController
         UpdateVisualFlip();
     }
 
+    // Змінює напрямок руху (1 = вправо, -1 = вліво). Викликається орбом розвороту, респауном і тестовим стартом.
+    public void SetMoveDir(int dir, bool snapCamera = false)
+    {
+        moveDir = dir >= 0 ? 1 : -1;
+
+        ApplyHitboxes();
+        UpdateVisualFlip();
+        if (rb != null) rb.linearVelocity = new Vector2(moveSpeed * moveDir, rb.linearVelocity.y);
+
+        if (snapCamera && Camera.main != null)
+        {
+            CameraFollow cf = Camera.main.GetComponent<CameraFollow>();
+            if (cf != null) cf.SnapToDirection();
+        }
+    }
+
+    // Перевертає гравітацію на протилежну (для JumpPad та інших старих скриптів, що викликають FlipGravity)
+    public void FlipGravity()
+    {
+        SetGravity(-gravityDir);
+    }
+
     // Викликається порталами гравітації та синім орбом
     public void SetGravity(int dir)
     {
@@ -105,16 +131,15 @@ public partial class PlayerController
         // частково гасимо вертикальну швидкість, щоб розворот був м'якшим
         rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * 0.5f);
     }
-    // Метод для інверсії гравітації (викликається синім падом та синьою сферою)
-    public void FlipGravity()
-    {
-        SetGravity(-gravityDir);
-    }
+
     private void UpdateVisualFlip()
     {
         if (visualModel == null) return;
-        float flip = (mode == PlayerMode.Ship || mode == PlayerMode.UFO) ? gravityDir : 1f;
-        visualModel.localScale = new Vector3(visualBaseScale.x, visualBaseScale.y * flip, visualBaseScale.z);
+        // корабель, UFO й Blink дивляться носом у бік руху й перевертаються разом із гравітацією; куб лише крутиться
+        bool flat = mode == PlayerMode.Ship || mode == PlayerMode.UFO || mode == PlayerMode.Blink;
+        float flipY = flat ? gravityDir : 1f;
+        float flipX = flat ? moveDir : 1f;
+        visualModel.localScale = new Vector3(visualBaseScale.x * flipX, visualBaseScale.y * flipY, visualBaseScale.z);
     }
 
     // Поворот візуальної моделі (викликається з Update)
@@ -125,7 +150,7 @@ public partial class PlayerController
         if (mode == PlayerMode.Ship)
         {
             // корабель повертається носом за напрямком руху
-            float target = Mathf.Atan2(rb.linearVelocity.y, Mathf.Max(0.01f, moveSpeed)) * Mathf.Rad2Deg;
+            float target = Mathf.Atan2(rb.linearVelocity.y, Mathf.Max(0.01f, moveSpeed)) * Mathf.Rad2Deg * moveDir;
             float z = visualModel.localEulerAngles.z;
             float newZ = Mathf.LerpAngle(z, target, shipRotationLerp * Time.deltaTime);
             visualModel.localRotation = Quaternion.Euler(0f, 0f, newZ);
@@ -134,8 +159,17 @@ public partial class PlayerController
 
         if (mode == PlayerMode.UFO)
         {
-            // UFO не крутиться і не нахиляється
-            visualModel.localRotation = Quaternion.identity;
+            // UFO злегка нахиляється за вертикальною швидкістю, але не крутиться
+            float target = Mathf.Clamp(rb.linearVelocity.y * ufoTiltFactor, -ufoMaxTilt, ufoMaxTilt) * moveDir;
+            float z = visualModel.localEulerAngles.z;
+            float newZ = Mathf.LerpAngle(z, target, ufoRotationLerp * Time.deltaTime);
+            visualModel.localRotation = Quaternion.Euler(0f, 0f, newZ);
+            return;
+        }
+
+        if (mode == PlayerMode.Blink)
+        {
+            visualModel.localRotation = Quaternion.identity;   // у Blink гравець не крутиться
             return;
         }
 
@@ -143,7 +177,7 @@ public partial class PlayerController
 
         if (!onGround)
         {
-            visualModel.Rotate(Vector3.forward, -rotationSpeed * gravityDir * Time.deltaTime);
+            visualModel.Rotate(Vector3.forward, -rotationSpeed * gravityDir * moveDir * Time.deltaTime);
         }
         else
         {

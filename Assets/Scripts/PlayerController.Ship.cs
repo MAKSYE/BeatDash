@@ -38,7 +38,7 @@ public partial class PlayerController
         vy = ApplySlideLock(vy);
         vy = ClampToCeiling(vy);
 
-        rb.linearVelocity = new Vector2(moveSpeed, vy);
+        rb.linearVelocity = new Vector2(moveSpeed * moveDir, vy);
     }
 
     // Повертає true, якщо корабель/UFO може проковзнути виступ (виштовхуємо над/під перешкодою).
@@ -47,7 +47,7 @@ public partial class PlayerController
     // охоплює весь рівень і не відображає форму конкретного блока.
     private bool TrySlideShip(Collider2D col, ContactPoint2D contact, Bounds me, ref bool adjusted)
     {
-        float x = contact.point.x + 0.05f;   // усередині перешкоди (вона праворуч, бо normal.x < 0)
+        float x = contact.point.x + 0.05f * moveDir;   // усередині перешкоди (вона попереду по ходу руху)
         float midY = me.center.y;
 
         // перешкода перекриває центр корабля: це стіна

@@ -86,12 +86,20 @@ public class PlayerTrail : MonoBehaviour
 
         PlayerMode m = player.Mode;
 
+        Vector2 offset;
         switch (m)
         {
-            case PlayerMode.Ship: psTransform.localPosition = shipOffset; break;
-            case PlayerMode.UFO:  psTransform.localPosition = ufoOffset;  break;
-            default:              psTransform.localPosition = cubeOffset; break;
+            case PlayerMode.Ship: offset = shipOffset; break;
+            case PlayerMode.UFO:  offset = ufoOffset;  break;
+            default:              offset = cubeOffset; break;
         }
+
+        // при русі вліво шлейф опиняється з іншого боку й летить в інший бік
+        int dir = player.MoveDir;
+        psTransform.localPosition = new Vector3(offset.x * dir, offset.y, 0f);
+
+        var shape = ps.shape;
+        shape.rotation = new Vector3(0f, 0f, dir > 0 ? 180f : 0f);
 
         bool shouldEmit = true;
         if (m == PlayerMode.UFO)

@@ -12,7 +12,11 @@ public partial class PlayerController
 
         bool canGroundJump = Time.time - lastGroundedTime <= CoyoteTime;
 
-        if ((jumpHeld || jumpBufferTimer > 0f) && canGroundJump)
+        if (NextOrbIsReverse() && TryUseOrb(out orbVy))
+        {
+            vy = orbVy;   // орб розвороту має пріоритет навіть на землі
+        }
+        else if ((jumpHeld || jumpBufferTimer > 0f) && canGroundJump)
         {
             // Утримання або свіже натискання на землі (чи майже на землі) = стрибок
             vy = jumpForce * gravityDir;
@@ -24,7 +28,7 @@ public partial class PlayerController
             vy = orbVy;
         }
 
-        rb.linearVelocity = new Vector2(moveSpeed, vy);
+        rb.linearVelocity = new Vector2(moveSpeed * moveDir, vy);
     }
 
     private void CheckGround()

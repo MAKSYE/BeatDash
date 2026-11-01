@@ -35,7 +35,7 @@ public partial class PlayerController
             {
                 RecordShipContact(collision, contact);
 
-                if (contact.normal.x < -0.6f && !TrySlideShip(collision.collider, contact, me, ref lifted))
+                if (contact.normal.x * moveDir < -0.6f && !TrySlideShip(collision.collider, contact, me, ref lifted))
                 {
                     Die(mode + ": стіна/глибокий виступ, об'єкт '" + collision.gameObject.name
                         + "', точка удару " + contact.point);
@@ -52,8 +52,8 @@ public partial class PlayerController
                 return;
             }
 
-            // бічний удар
-            if (contact.normal.x < -0.6f)
+            // бічний удар (перешкода попереду по ходу руху: normal дивиться проти напрямку руху)
+            if (contact.normal.x * moveDir < -0.6f)
             {
                 float myFeet = gravityDir > 0 ? me.min.y : me.max.y;
                 float allowed = isGrounded ? maxStepHeight : airStepHeight;
@@ -101,7 +101,7 @@ public partial class PlayerController
         }
 
         // 2) блок займає висоту трохи вище допуску = виступ вищий за допуск
-        float x = contact.point.x + 0.05f;   // усередині блока (він праворуч, бо normal.x < 0)
+        float x = contact.point.x + 0.05f * moveDir;   // усередині блока (він попереду по ходу руху)
         float probeY = myFeet + gravityDir * (allowed + 0.02f);
 
         if (col.OverlapPoint(new Vector2(x, probeY)))
@@ -118,6 +118,20 @@ public partial class PlayerController
         return true;
     }
 
+    // ---------- МОНЕТИ ----------
+    // Окремий метод, бо монети збирає і звичайний тригер, і телепорт Blink по дорозі
+    private void CollectCoin(Collider2D coin)
+    {
+        // вимикаємо колайдер, щоб монета не додалася двічі
+        if (!coin.enabled) return;
+        coin.enabled = false;
+
+        if (CoinManager.instance != null) CoinManager.instance.AddCoin();
+        if (coinSound != null) UISound.Play(coinSound);   // звук монети (гучність множиться на налаштування ефектів)
+        LevelStats.AddRunCoin();   // для збереженої статистики (рекорд монет рахується при проходженні)
+        Destroy(coin.gameObject);
+    }
+
     // ---------- ТРИГЕРИ ----------
     private void OnTriggerEnter2D(Collider2D other)
     {
@@ -132,13 +146,7 @@ public partial class PlayerController
         }
         else if (other.CompareTag("Coin"))
         {
-            // вимикаємо колайдер, щоб монета не додалася двічі
-            if (!other.enabled) return;
-            other.enabled = false;
-
-            if (CoinManager.instance != null) CoinManager.instance.AddCoin();
-            LevelStats.AddRunCoin();   // для збереженої статистики (рекорд монет рахується при проходженні)
-            Destroy(other.gameObject);
+            CollectCoin(other);
         }
         else if (other.CompareTag("Finish"))
         {
@@ -148,6 +156,14 @@ public partial class PlayerController
         {
             if (!orbsInZone.Contains(other.gameObject))
                 orbsInZone.Add(other.gameObject);
+
+            // підказка в Console, якщо орб розвороту пронумеровано не за порядком
+            ReverseOrb rev = other.GetComponent<ReverseOrb>();
+            if (rev != null && !rev.IsNext(reverseCount) && logDeaths)
+            {
+                Debug.Log("[Orb] орб розвороту '" + rev.name + "' має Order=" + rev.order + ", а зараз очікується №"
+                          + (reverseCount + 1) + ": він не спрацює.");
+            }
         }
     }
 

@@ -1,8 +1,21 @@
 using UnityEngine;
 
-// Орби: спільна логіка для куба, корабля й UFO
+// Орби: спільна логіка для куба, корабля, UFO й Blink
 public partial class PlayerController
 {
+    // true, якщо в зоні гравця є орб розвороту, який можна використати зараз (його номер = наступний за порядком)
+    private bool NextOrbIsReverse()
+    {
+        for (int i = 0; i < orbsInZone.Count; i++)
+        {
+            if (orbsInZone[i] == null) continue;
+
+            ReverseOrb r = orbsInZone[i].GetComponent<ReverseOrb>();
+            if (r != null && r.IsNext(reverseCount)) return true;
+        }
+        return false;
+    }
+
     // Затискання спрацьовує на ОДИН орб; для наступного треба відпустити й натиснути знову.
     private bool TryUseOrb(out float newVy)
     {
@@ -12,21 +25,46 @@ public partial class PlayerController
         if (orbsInZone.Count == 0) return false;
         if (!((jumpHeld && !holdConsumed) || jumpBufferTimer > 0f)) return false;
 
-        GameObject orbObj = orbsInZone[0];
-        Orb orb = orbObj.GetComponent<Orb>();
+        // беремо перший орб, який зараз можна використати (орби розвороту поза чергою пропускаємо)
+        GameObject orbObj = null;
+        ReverseOrb reverse = null;
 
-        if (orb != null && orb.flipsGravity)
+        foreach (GameObject o in orbsInZone)
         {
-            // Синій орб: перевертаємо гравітацію і даємо поштовх у бік нової "землі"
-            SetGravity(-gravityDir);
-            newVy = -gravityDir * Mathf.Abs(orb.orbForce);
+            ReverseOrb r = o.GetComponent<ReverseOrb>();
+            if (r != null && !r.IsNext(reverseCount)) continue;
+
+            orbObj = o;
+            reverse = r;
+            break;
+        }
+
+        if (orbObj == null) return false;
+
+        if (reverse != null)
+        {
+            // Орб розвороту: міняємо напрямок руху, вертикальну швидкість не чіпаємо
+            reverseCount++;
+            reverse.OnUsed();
+            SetMoveDir(LevelPath.DirFor(reverseCount));
+            newVy = rb.linearVelocity.y;
         }
         else
         {
-            newVy = (orb != null ? orb.orbForce : jumpForce) * gravityDir;
-        }
+            Orb orb = orbObj.GetComponent<Orb>();
 
-        orbsInZone.RemoveAt(0);
+            if (orb != null && orb.flipsGravity)
+            {
+                // Синій орб: перевертаємо гравітацію і даємо поштовх у бік нової "землі"
+                SetGravity(-gravityDir);
+                newVy = -gravityDir * Mathf.Abs(orb.orbForce);
+            }
+            else
+            {
+                newVy = (orb != null ? orb.orbForce : jumpForce) * gravityDir;
+            }
+        }
+        orbsInZone.Remove(orbObj);
         jumpBufferTimer = 0f;
         holdConsumed = true;
         return true;

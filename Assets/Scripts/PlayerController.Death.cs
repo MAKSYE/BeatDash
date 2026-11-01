@@ -24,7 +24,7 @@ public partial class PlayerController
         // 2. Імітуємо вліт (відключаємо колізії з перешкодами і летимо прямо)
         rb.gravityScale = 0f;
         solidHitbox.enabled = false; // Вимикаємо фізичний хітбокс, щоб не впертися в стіни
-        rb.linearVelocity = new Vector2(moveSpeed * 1.5f, 0f);
+        rb.linearVelocity = new Vector2(moveSpeed * 1.5f * moveDir, 0f);
 
         // 3. Чекаємо трохи, щоб гравець побачив вліт
         yield return new WaitForSeconds(1.5f);

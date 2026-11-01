@@ -28,6 +28,13 @@ public class BackgroundCycle : MonoBehaviour
     public Tilemap[] groundTilemaps;               // земля (Tilemap)
     [Range(0f, 1f)] public float groundBrightness = 0.35f;
 
+    public enum GroundColorMode { FollowBackground, Custom }
+
+    [Header("Колір землі")]
+    [Tooltip("FollowBackground: земля = темніша копія кольору фону. Custom: власний колір землі, незалежний від фону")]
+    public GroundColorMode groundColorMode = GroundColorMode.FollowBackground;
+    public Color groundColor = new Color(0.12f, 0.08f, 0.25f, 1f);   // колір землі в режимі Custom
+
     [Header("Візерунок (готується автоматично)")]
     public float patternHeightUnits = 12f;         // висота ОДНІЄЇ картинки у світових одиницях: більше = більші блоки
     public bool mirrorHorizontal = true;           // дзеркальна копія по X: безшовна плитка. Вимкни, якщо картинка вже безшовна
@@ -48,6 +55,14 @@ public class BackgroundCycle : MonoBehaviour
     private Color currentColor;
     private bool cycleEnabled;
 
+    // колір землі (режим Custom і переходи від GroundColorTrigger)
+    private Color groundCurrent;
+    private Color lastGroundColor;
+    private bool groundTransitioning;
+    private bool groundTriggered;           // колір землі змінив тригер: Inspector більше не перебиває його
+    private Color groundFrom, groundTo;
+    private float groundTimer, groundDuration;
+
     // плавний перехід (тригер кольору)
     private bool transitioning;
     private bool resumeCycleAfter;
@@ -60,6 +75,9 @@ public class BackgroundCycle : MonoBehaviour
 
         currentColor = Color.HSVToRGB(startHue, saturation, brightness);
         cycleEnabled = cycleOnStart;
+
+        groundCurrent = groundColor;
+        lastGroundColor = groundColor;
 
         PreparePattern();
         FitLayers();
@@ -86,6 +104,35 @@ public class BackgroundCycle : MonoBehaviour
         transitioning = true;
 
         if (transitionDuration <= 0f) FinishTransition();
+    }
+
+    // Плавно змінює колір землі на target за fade секунд. Земля переходить у режим Custom
+    // (перестає залежати від кольору фону), поки не викликано SetGroundFollowBackground.
+    public void TransitionGroundTo(Color target, float fade)
+    {
+        target.a = 1f;
+
+        // повторний виклик з тим самим кольором (два колайдери гравця) ігноруємо
+        if (groundTransitioning && groundTo == target) return;
+
+        groundFrom = lastGroundColor;   // стартуємо з кольору, який земля має зараз
+        groundTo = target;
+        groundDuration = Mathf.Max(0f, fade);
+        groundTimer = 0f;
+        groundColorMode = GroundColorMode.Custom;
+        groundTriggered = true;
+        groundCurrent = groundFrom;
+        groundTransitioning = groundDuration > 0f;
+
+        if (!groundTransitioning) groundCurrent = groundTo;
+    }
+
+    // Земля знову залежить від кольору фону
+    public void SetGroundFollowBackground()
+    {
+        groundColorMode = GroundColorMode.FollowBackground;
+        groundTransitioning = false;
+        groundTriggered = false;
     }
 
     public void SetCycle(bool enabled)
@@ -307,7 +354,28 @@ public class BackgroundCycle : MonoBehaviour
             patternOverlay.color = p;
         }
 
-        Color g = Color.HSVToRGB(hue, sat, groundBrightness);
+        Color g;
+        if (groundColorMode == GroundColorMode.FollowBackground)
+        {
+            g = Color.HSVToRGB(hue, sat, groundBrightness);
+        }
+        else
+        {
+            if (groundTransitioning)
+            {
+                groundTimer += Time.deltaTime;
+                float gk = groundDuration > 0f ? Mathf.Clamp01(groundTimer / groundDuration) : 1f;
+                groundCurrent = Color.Lerp(groundFrom, groundTo, gk);
+                if (gk >= 1f) groundTransitioning = false;
+            }
+            else if (!groundTriggered)
+            {
+                groundCurrent = groundColor;   // без тригерів колір береться з Inspector (видно змінні одразу)
+            }
+
+            g = groundCurrent;
+        }
+        lastGroundColor = g;
 
         if (groundSprites != null)
             foreach (SpriteRenderer s in groundSprites)

@@ -2,14 +2,21 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-// Здоров'я гравця: отримання шкоди, невразливість, відкидання, падіння в прірву, смерть.
+// Здоров'я гравця: отримання шкоди, повернення на чекпоінт, падіння в прірву, смерть.
 // Вішається на гравця платформера разом із PlatformerController.
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Здоров'я")]
     public int maxHealth = 3;
 
-    [Header("Шкода")]
+    [Header("Після удару")]
+    [Tooltip("true = після будь-якої шкоди гравець з'являється на останньому чекпоінті (шипи, лава, вороги). false = старий режим: відкидання й невразливість")]
+    public bool respawnOnDamage = true;
+    [Tooltip("Короткий захист після появи на чекпоінті, щоб не отримати шкоду одразу ж (секунди)")]
+    public float respawnProtectionTime = 0.5f;
+    public bool snapCameraOnRespawn = true;   // камера миттєво перестрибує до чекпоінта
+
+    [Header("Старий режим (якщо Respawn On Damage вимкнено)")]
     public float invulnerabilityTime = 1.2f;       // невразливість після удару
     public Vector2 knockback = new Vector2(6f, 8f); // відкидання від джерела шкоди
     public float knockbackLockTime = 0.25f;         // скільки не керується після удару
@@ -19,7 +26,7 @@ public class PlayerHealth : MonoBehaviour
     public int fallDamage = 1;     // скільки здоров'я забирає падіння (потім респаун на чекпоінті)
 
     [Header("Ефекти")]
-    public SpriteRenderer[] blinkRenderers;   // що блимає під час невразливості (порожньо = знайдеться само)
+    public SpriteRenderer[] blinkRenderers;   // що блимає під час захисту (порожньо = знайдеться само)
     public float blinkInterval = 0.1f;
     public GameObject deathParticlesPrefab;
     public AudioClip hurtSound;
@@ -54,7 +61,7 @@ public class PlayerHealth : MonoBehaviour
         if (!IsDead && transform.position.y < killY) FallInPit();
     }
 
-    // Головний метод: сюди приходить уся шкода від ворогів, снарядів, шипів
+    // Головний метод: сюди приходить уся шкода від ворогів, снарядів, шипів, лави
     public void TakeDamage(int amount, Vector2 sourcePosition)
     {
         if (IsDead || amount <= 0) return;
@@ -71,14 +78,21 @@ public class PlayerHealth : MonoBehaviour
 
         if (hurtSound != null) AudioSource.PlayClipAtPoint(hurtSound, transform.position, GameAudio.SfxGain);
 
-        // відкидання від джерела шкоди
+        if (respawnOnDamage)
+        {
+            RespawnAtCheckpoint();
+            StartProtection(respawnProtectionTime);
+            return;
+        }
+
+        // старий режим: відкидання від джерела шкоди
         if (controller != null)
         {
             float dir = transform.position.x >= sourcePosition.x ? 1f : -1f;
             controller.Knockback(new Vector2(dir * knockback.x, knockback.y), knockbackLockTime);
         }
 
-        StartInvulnerability();
+        StartProtection(invulnerabilityTime);
     }
 
     public void Heal(int amount)
@@ -89,7 +103,7 @@ public class PlayerHealth : MonoBehaviour
         Notify();
     }
 
-    // Миттєва смерть (для небезпек, що вбивають одразу)
+    // Миттєва смерть (для небезпек, що вбивають одразу, без повернення на чекпоінт)
     public void Kill()
     {
         if (IsDead) return;
@@ -116,16 +130,38 @@ public class PlayerHealth : MonoBehaviour
             return;
         }
 
-        // респаун на останньому чекпоінті
+        RespawnAtCheckpoint();
+        StartProtection(Mathf.Max(respawnProtectionTime, 0.1f));
+    }
+
+    private void RespawnAtCheckpoint()
+    {
         rb.position = respawnPoint;
         transform.position = respawnPoint;
         rb.linearVelocity = Vector2.zero;
-        StartInvulnerability();
+
+        if (snapCameraOnRespawn) SnapCamera();
     }
 
-    private void StartInvulnerability()
+    private void SnapCamera()
     {
-        invulnerableUntil = Time.time + invulnerabilityTime;
+        PlatformerCamera cam = FindAnyObjectByType<PlatformerCamera>();
+        if (cam == null) return;
+
+        Vector3 p = new Vector3(respawnPoint.x + cam.offset.x, respawnPoint.y + cam.offset.y, -10f);
+        if (cam.useBounds)
+        {
+            p.x = Mathf.Clamp(p.x, cam.minX, cam.maxX);
+            p.y = Mathf.Clamp(p.y, cam.minY, cam.maxY);
+        }
+        cam.transform.position = p;
+    }
+
+    private void StartProtection(float duration)
+    {
+        if (duration <= 0f) return;
+
+        invulnerableUntil = Time.time + duration;
         if (blinkRoutine != null) StopCoroutine(blinkRoutine);
         blinkRoutine = StartCoroutine(BlinkRoutine());
     }

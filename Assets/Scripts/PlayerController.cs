@@ -9,7 +9,8 @@ using UnityEngine.EventSystems;
 //    PlayerController.Cube.cs         куб: фізика, перевірка землі
 //    PlayerController.Ship.cs         корабель: фізика, ковзання по виступах
 //    PlayerController.Ufo.cs          UFO: фізика
-//    PlayerController.Orbs.cs         орби (спільна логіка)
+//    PlayerController.Orbs.cs         орби (спільна логіка, орб розвороту)
+//    PlayerController.Blink.cs        режим Blink (телепорт уперед)
 //    PlayerController.Collisions.cs   зіткнення й тригери (шипи, монети, фініш)
 //    PlayerController.LevelBounds.cs  межі рівня (стеля, підлога), гізмо
 //    PlayerController.Practice.cs     практика й чекпоінти
@@ -17,8 +18,8 @@ using UnityEngine.EventSystems;
 //  Усі налаштування для Inspector лежать ТІЛЬКИ тут, щоб порядок полів не змінювався.
 // ============================================================================
 
-// UFO додано в кінець, щоб збережені значення Target Mode у порталах не зламались
-public enum PlayerMode { Cube, Ship, UFO }
+// Нові режими додаємо в кінець, щоб збережені значення Target Mode у порталах не зламались
+public enum PlayerMode { Cube, Ship, UFO, Blink }
 
 public partial class PlayerController : MonoBehaviour
 {
@@ -39,6 +40,7 @@ public partial class PlayerController : MonoBehaviour
     [Header("Effects & Audio")]
     public GameObject deathParticlesPrefab;
     public AudioClip deathSound;
+    public AudioClip coinSound;     // звук підбирання монети (класичний режим)
 
     [Header("Step")]
     public float maxStepHeight = 0.3f;  // виступ нижчий за це куб переступає на землі
@@ -62,6 +64,9 @@ public partial class PlayerController : MonoBehaviour
     public float ufoJumpForce = 13f;          // сила одного "підскоку" (кожне НОВЕ натискання)
     public float ufoGravityMultiplier = 0.8f; // UFO падає трохи повільніше за куб (множник до базової гравітації)
     public float ufoMaxFallSpeed = 18f;       // обмеження швидкості падіння
+    public float ufoTiltFactor = 1.5f;        // наскільки сильно UFO нахиляється від вертикальної швидкості
+    public float ufoMaxTilt = 20f;            // максимальний нахил у градусах (0 = без нахилу)
+    public float ufoRotationLerp = 12f;       // плавність нахилу
     public float ufoHitboxScale = 0.8f;       // запасний варіант, якщо нижче розмір = 0
 
     [Header("UFO Hitboxes (0 = брати розмір куба × Ufo Hitbox Scale)")]
@@ -69,6 +74,17 @@ public partial class PlayerController : MonoBehaviour
     public Vector2 ufoSolidOffset = Vector2.zero;    // додатковий зсув до базового Offset
     public Vector2 ufoTriggerSize = Vector2.zero;    // тригер-хітбокс (шипи, орби, монети)
     public Vector2 ufoTriggerOffset = Vector2.zero;
+
+    [Header("Blink (режим: клік = телепорт уперед)")]
+    public float blinkDistance = 3.5f;        // на скільки одиниць телепортує вперед
+    public float blinkMinDistance = 1f;       // якщо на повну відстань місця нема, телепорт коротший, але не менше за це
+    public float blinkCooldown = 0.35f;       // пауза між блінками
+    public bool blinkKeepsSync = true;        // після блінка гравець "чекає" стільки, скільки їхав би цю відстань: музика лишається в такт
+    [Range(0f, 1f)] public float blinkCameraLag = 1f;   // 1 = камера плавно наздоганяє стрибок, 0 = камера стрибає разом із гравцем
+    public int blinkGhosts = 4;               // скільки "привидів" лишається на шляху (0 = без ефекту)
+    public float blinkGhostFade = 0.35f;      // за скільки секунд вони зникають
+    public Color blinkGhostColor = new Color(0.3f, 0.9f, 1f, 0.6f);
+    public AudioClip blinkSound;
 
     [Header("Level Bounds")]
     public bool useLevelBounds = true;
@@ -110,6 +126,14 @@ public partial class PlayerController : MonoBehaviour
     private PlayerMode mode = PlayerMode.Cube;
     public PlayerMode Mode { get { return mode; } }
 
+    // Напрямок руху: 1 = вправо, -1 = вліво (змінюється орбами розвороту)
+    private int moveDir = 1;
+    private int reverseCount;        // скільки орбів розвороту вже використано (з лічильника береться й напрямок, і прогрес)
+    private float levelStartX;       // звідки гравець стартує без маркера StartPosition
+    public int MoveDir { get { return moveDir; } }
+    public int ReverseCount { get { return reverseCount; } }
+    public float LevelStartX { get { return levelStartX; } }
+
     private bool isGrounded;
 
     private float lastGroundedTime = -10f;   // коли востаннє були на землі (для coyote time)
@@ -135,6 +159,11 @@ public partial class PlayerController : MonoBehaviour
     private readonly List<GameObject> orbsInZone = new List<GameObject>();
 
     // ---------- СТАРТ ----------
+    void Awake()
+    {
+        levelStartX = transform.position.x;   // запам'ятовуємо до того, як маркер StartPosition перенесе гравця
+    }
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -167,6 +196,8 @@ public partial class PlayerController : MonoBehaviour
         triggerBox = triggerHitbox as BoxCollider2D;
         if (solidBox != null) { solidBaseSize = solidBox.size; solidBaseOffset = solidBox.offset; }
         if (triggerBox != null) { triggerBaseSize = triggerBox.size; triggerBaseOffset = triggerBox.offset; }
+
+        ApplyStartPosition();   // лише в редакторі: старт із маркера StartPosition (якщо він є на сцені)
     }
 
     // ---------- ВВІД (тільки читаємо, фізику не чіпаємо) ----------
@@ -204,11 +235,13 @@ public partial class PlayerController : MonoBehaviour
         if (isDead) return;
 
         UpdateAutoCheckpoint();
+        TickBlinkTimers();
 
         switch (mode)
         {
             case PlayerMode.Ship: FixedUpdateShip(); break;
             case PlayerMode.UFO:  FixedUpdateUfo();  break;
+            case PlayerMode.Blink: FixedUpdateBlink(); break;
             default:              FixedUpdateCube(); break;
         }
     }

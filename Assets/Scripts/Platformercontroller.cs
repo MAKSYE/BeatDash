@@ -2,6 +2,7 @@ using UnityEngine;
 
 // Рух гравця в режимі платформера: A/D або стрілки, стрибок Space/W/Стрілка вгору.
 // Не вішай разом із PlayerController (це окремий гравець для окремої сцени).
+// Їздить разом із MovingPlatform (бере її швидкість, коли стоїть на ній).
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlatformerController : MonoBehaviour
 {
@@ -41,6 +42,7 @@ public class PlatformerController : MonoBehaviour
     private bool isGrounded;
     private bool isJumping;
     private float controlLockTimer;       // після удару керування блокується на мить
+    private MovingPlatform currentPlatform;   // платформа під ногами (якщо є)
 
     public bool IsGrounded { get { return isGrounded; } }
 
@@ -93,6 +95,9 @@ public class PlatformerController : MonoBehaviour
     {
         CheckGround();
 
+        // швидкість платформи під ногами (нуль, якщо стоїмо на звичайній землі чи в повітрі)
+        Vector2 platVel = (isGrounded && currentPlatform != null) ? currentPlatform.Velocity : Vector2.zero;
+
         float vx = rb.linearVelocity.x;
         float vy = rb.linearVelocity.y;
 
@@ -104,20 +109,27 @@ public class PlatformerController : MonoBehaviour
             return;
         }
 
-        // горизонталь
+        // горизонталь: рахуємо швидкість відносно платформи, потім додаємо її рух
+        vx -= platVel.x;
+
         float target = inputX * moveSpeed;
         float rate = Mathf.Abs(target) > 0.01f ? acceleration : deceleration;
         if (!isGrounded) rate *= airControl;
         vx = Mathf.MoveTowards(vx, target, rate * Time.fixedDeltaTime);
 
+        vx += platVel.x;
+
         // coyote time
         if (isGrounded) coyoteCounter = coyoteTime;
         else coyoteCounter -= Time.fixedDeltaTime;
 
+        // на платформі, що їде вгору чи вниз, лишаємось притиснутими до неї
+        if (isGrounded && !isJumping) vy = platVel.y;
+
         // стрибок
         if (jumpBufferCounter > 0f && coyoteCounter > 0f)
         {
-            vy = jumpForce;
+            vy = jumpForce + Mathf.Max(0f, platVel.y);
             jumpBufferCounter = 0f;
             coyoteCounter = 0f;
             isJumping = true;
@@ -137,16 +149,27 @@ public class PlatformerController : MonoBehaviour
 
     private void CheckGround()
     {
+        currentPlatform = null;
+        isGrounded = false;
         if (col == null) return;
 
         Bounds b = col.bounds;
         Vector2 size = new Vector2(b.size.x * 0.9f, groundCheckDistance);
         Vector2 center = new Vector2(b.center.x, b.min.y - groundCheckDistance * 0.5f);
 
-        bool hit = Physics2D.OverlapBox(center, size, 0f, groundLayer) != null;
+        Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f, groundLayer);
+        if (hits.Length == 0) return;
 
-        // на землі лише коли не летимо вгору (щоб одразу після стрибка не скидався coyote time)
-        isGrounded = hit && rb.linearVelocity.y <= 0.1f;
+        foreach (Collider2D h in hits)
+        {
+            MovingPlatform p = h.GetComponentInParent<MovingPlatform>();
+            if (p != null) { currentPlatform = p; break; }
+        }
+
+        // на землі лише коли не летимо вгору відносно опори
+        // (щоб одразу після стрибка не скидався coyote time)
+        float platVy = currentPlatform != null ? currentPlatform.Velocity.y : 0f;
+        isGrounded = rb.linearVelocity.y - platVy <= 0.1f;
     }
 
     void OnGUI()
@@ -156,7 +179,8 @@ public class PlatformerController : MonoBehaviour
         GUI.Label(new Rect(10f, 40f, 700f, 60f),
             "canControl=" + canControl + " | paused=" + PauseMenu.isPaused + " | timeScale=" + Time.timeScale
             + "\ninputX=" + inputX + " | grounded=" + isGrounded + " | vel=" + rb.linearVelocity
-            + " | simulated=" + rb.simulated + " | bodyType=" + rb.bodyType);
+            + " | simulated=" + rb.simulated + " | bodyType=" + rb.bodyType
+            + " | platform=" + (currentPlatform != null ? currentPlatform.name : "-"));
     }
 
     // Викликається PlayerHealth при ударі

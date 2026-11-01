@@ -7,7 +7,7 @@ public partial class PlayerController
 {
     // static, щоб режим переживав перезавантаження сцени (смерть без чекпоінтів)
     private static bool practiceActive = false;
-    public static bool PracticeActive { get { return practiceActive; } }
+    public static bool PracticeActive { get { return practiceActive || StartPosition.Active; } }   // тестовий старт теж не зараховується в статистику
 
     private class Checkpoint
     {
@@ -16,6 +16,8 @@ public partial class PlayerController
         public PlayerMode mode;
         public int gravityDir;
         public float musicTime;
+        public int moveDir;          // напрямок руху (орби розвороту)
+        public int reverseCount;     // скільки орбів розвороту вже пройдено
         public bool auto;            // true = поставлений автоматично
         public GameObject marker;    // null, якщо маркер не малюється
     }
@@ -93,6 +95,8 @@ public partial class PlayerController
         cp.mode = mode;
         cp.gravityDir = gravityDir;
         cp.musicTime = GetMusicTime();
+        cp.moveDir = moveDir;
+        cp.reverseCount = reverseCount;
         cp.auto = auto;
         cp.marker = (!auto || showAutoMarkers) ? CreateCheckpointMarker(cp.pos) : null;
         checkpoints.Add(cp);
@@ -200,9 +204,15 @@ public partial class PlayerController
         SetMode(cp.mode);
         SetGravity(cp.gravityDir);
 
+        reverseCount = cp.reverseCount;
+        SetMoveDir(cp.moveDir, true);          // true = камера одразу стає з правильного боку
+        ReverseOrb.RefreshAll(reverseCount);   // орби, використані після чекпоінта, знову доступні
+        blinkCooldownTimer = 0f;
+        blinkHoldTimer = 0f;
+
         rb.position = cp.pos;
         transform.position = new Vector3(cp.pos.x, cp.pos.y, transform.position.z);
-        rb.linearVelocity = new Vector2(moveSpeed, cp.vy);
+        rb.linearVelocity = new Vector2(moveSpeed * moveDir, cp.vy);
         rb.angularVelocity = 0f;
 
         orbsInZone.Clear();
