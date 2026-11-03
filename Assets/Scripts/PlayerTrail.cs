@@ -96,7 +96,8 @@ public class PlayerTrail : MonoBehaviour
 
         // при русі вліво шлейф опиняється з іншого боку й летить в інший бік
         int dir = player.MoveDir;
-        psTransform.localPosition = new Vector3(offset.x * dir, offset.y, 0f);
+        int grav = player.GravityDir;   // при перевернутій гравітації шлейф опиняється вгорі
+        psTransform.localPosition = new Vector3(offset.x * dir, offset.y * grav, 0f);
 
         var shape = ps.shape;
         shape.rotation = new Vector3(0f, 0f, dir > 0 ? 180f : 0f);
@@ -106,11 +107,12 @@ public class PlayerTrail : MonoBehaviour
         {
             shouldEmit = emitInUfo;
         }
-        else if (m == PlayerMode.Cube && onlyWhenGroundedInCube && solid != null)
+        else if ((m == PlayerMode.Cube || m == PlayerMode.Ball || m == PlayerMode.Blink) && onlyWhenGroundedInCube && solid != null)
         {
             Bounds b = solid.bounds;
-            Vector2 origin = new Vector2(b.center.x, b.min.y + 0.02f);
-            shouldEmit = Physics2D.Raycast(origin, Vector2.down, 0.12f, groundLayer).collider != null;
+            // перевіряємо поверхню в бік гравітації (земля або стеля)
+            Vector2 origin = new Vector2(b.center.x, grav > 0 ? b.min.y + 0.02f : b.max.y - 0.02f);
+            shouldEmit = Physics2D.Raycast(origin, Vector2.down * grav, 0.12f, groundLayer).collider != null;
         }
 
         emission.enabled = shouldEmit;

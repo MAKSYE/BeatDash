@@ -1,7 +1,8 @@
 using UnityEngine;
 
 // Тестовий старт із маркера StartPosition (лише в редакторі): гравець з'являється на місці маркера
-// у потрібному режимі, гравітації й напрямку руху, а музика починається з відповідної секунди.
+// у потрібному режимі, гравітації, напрямку руху й зі швидкістю, яка діє в цьому місці рівня,
+// а музика починається з відповідної секунди.
 public partial class PlayerController
 {
     private void ApplyStartPosition()
@@ -11,8 +12,14 @@ public partial class PlayerController
         StartPosition marker = StartPosition.Current;
         Vector2 pos = marker.transform.position;
 
-        // скільки орбів розвороту вже "пройдено" до маркера: від цього залежать напрямок і прогрес
+        // шлях рівня: орби розвороту й портали швидкості визначають і напрямок, і швидкість, і секунду пісні
         reverseCount = Mathf.Max(0, marker.reverseOrbsPassed);
+
+        LevelPath path = new LevelPath(levelStartX, float.NaN, FindObjectsByType<ReverseOrb>());
+        path.SetSpeedPortals(FindObjectsByType<SpeedPortal>());
+        float dist = path.Distance(reverseCount, pos.x);
+
+        SetSpeedMultiplier(path.MultiplierAt(dist));   // швидкість, яка була б у цьому місці
         SetMoveDir(LevelPath.DirFor(reverseCount), true);
         ReverseOrb.RefreshAll(reverseCount);
 
@@ -21,16 +28,13 @@ public partial class PlayerController
 
         SetMode(marker.mode);
         SetGravity(marker.reversedGravity ? -1 : 1);
-        rb.linearVelocity = new Vector2(moveSpeed * moveDir, 0f);
+        rb.linearVelocity = new Vector2(CurrentSpeed * moveDir, 0f);
 
-        // секунда пісні = пройдений шлях від старту рівня / швидкість + зсув із LevelMusicGuide
+        // секунда пісні = час шляху від старту рівня (з урахуванням швидкостей) + зсув із LevelMusicGuide
         LevelMusicGuide guide = FindAnyObjectByType<LevelMusicGuide>();
         float offset = guide != null ? guide.musicOffsetSeconds : 0f;
 
-        LevelPath path = new LevelPath(levelStartX, float.NaN, FindObjectsByType<ReverseOrb>());
-        float t = path.Distance(reverseCount, pos.x) / Mathf.Max(0.01f, moveSpeed) + offset;
-
-        StartMusicAt(t);
+        StartMusicAt(path.TimeAtDistance(dist, moveSpeed) + offset);
     }
 
     private void StartMusicAt(float t)

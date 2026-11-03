@@ -10,7 +10,7 @@ public partial class PlayerController
         if (!useLevelBounds) return;
 
         float y = rb.position.y;
-        bool tooHigh = mode == PlayerMode.Cube && y > ceilingY;
+        bool tooHigh = (mode == PlayerMode.Cube || mode == PlayerMode.Ball) && y > ceilingY;
         bool tooLow = y < killFloorY;
 
         if (tooHigh) Die("вище Ceiling Y (y=" + y.ToString("F2") + ")");

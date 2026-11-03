@@ -27,6 +27,6 @@ public partial class PlayerController
         vy = ApplySlideLock(vy);
         vy = ClampToCeiling(vy);
 
-        rb.linearVelocity = new Vector2(moveSpeed * moveDir, vy);
+        rb.linearVelocity = new Vector2(CurrentSpeed * moveDir, vy);
     }
 }

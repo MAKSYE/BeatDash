@@ -38,7 +38,7 @@ public partial class PlayerController
         vy = ApplySlideLock(vy);
         vy = ClampToCeiling(vy);
 
-        rb.linearVelocity = new Vector2(moveSpeed * moveDir, vy);
+        rb.linearVelocity = new Vector2(CurrentSpeed * moveDir, vy);
     }
 
     // Повертає true, якщо корабель/UFO може проковзнути виступ (виштовхуємо над/під перешкодою).
@@ -123,7 +123,7 @@ public partial class PlayerController
     {
         if (!logDeaths) return;
 
-        bool slow = Mathf.Abs(rb.linearVelocity.x) < moveSpeed * 0.5f;
+        bool slow = Mathf.Abs(rb.linearVelocity.x) < CurrentSpeed * 0.5f;
 
         if (slow)
         {

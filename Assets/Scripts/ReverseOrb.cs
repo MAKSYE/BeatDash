@@ -44,6 +44,9 @@ public class ReverseOrb : MonoBehaviour
         catch (UnityException) { Debug.LogWarning("ReverseOrb: у проєкті немає тега Orb, постав його вручну."); }
     }
 
+    // початковий колір орба (до зафарбовування після використання)
+    public Color BaseColor { get { return baseColor; } }
+
     // чи це той орб, який гравець має використати наступним (count = скільки вже пройдено)
     public bool IsNext(int count)
     {

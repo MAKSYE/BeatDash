@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 5943632113232170813}
   - component: {fileID: -8641360453569376119}
   m_Layer: 0
-  m_Name: YellowOrb 1
+  m_Name: ReverseOrb
   m_TagString: Orb
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -3757705452944534365, guid: 9428cf7facee3c94d9de070f1137eb38, type: 3}
-  m_Color: {r: 0.6226415, g: 0.02055893, b: 0.4860442, a: 1}
+  m_Color: {r: 0.5411765, g: 0.1686275, b: 0.8862746, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0

@@ -18,6 +18,7 @@ public partial class PlayerController
         public float musicTime;
         public int moveDir;          // напрямок руху (орби розвороту)
         public int reverseCount;     // скільки орбів розвороту вже пройдено
+        public float speed = 1f;     // множник швидкості (портали швидкості)
         public bool auto;            // true = поставлений автоматично
         public GameObject marker;    // null, якщо маркер не малюється
     }
@@ -97,6 +98,7 @@ public partial class PlayerController
         cp.musicTime = GetMusicTime();
         cp.moveDir = moveDir;
         cp.reverseCount = reverseCount;
+        cp.speed = speedMultiplier;
         cp.auto = auto;
         cp.marker = (!auto || showAutoMarkers) ? CreateCheckpointMarker(cp.pos) : null;
         checkpoints.Add(cp);
@@ -205,14 +207,16 @@ public partial class PlayerController
         SetGravity(cp.gravityDir);
 
         reverseCount = cp.reverseCount;
+        speedMultiplier = cp.speed;
         SetMoveDir(cp.moveDir, true);          // true = камера одразу стає з правильного боку
         ReverseOrb.RefreshAll(reverseCount);   // орби, використані після чекпоінта, знову доступні
         blinkCooldownTimer = 0f;
         blinkHoldTimer = 0f;
+        StopColorTrail();
 
         rb.position = cp.pos;
         transform.position = new Vector3(cp.pos.x, cp.pos.y, transform.position.z);
-        rb.linearVelocity = new Vector2(moveSpeed * moveDir, cp.vy);
+        rb.linearVelocity = new Vector2(CurrentSpeed * moveDir, cp.vy);
         rb.angularVelocity = 0f;
 
         orbsInZone.Clear();

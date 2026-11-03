@@ -10,6 +10,10 @@ public class CameraZoom : MonoBehaviour
     public float shipZoom = 1.3f;    // більше 1 = камера далі, видно більше
     public float ufoZoom = 1.3f;
 
+    [Header("Швидкість")]
+    [Tooltip("На скільки камера віддаляється на кожен +1x швидкості (0.05 = на 4x вона на 15% далі). 0 = вимкнено")]
+    public float speedZoom = 0.05f;
+
     [Header("Плавність")]
     public float smoothTime = 0.6f;  // за скільки секунд камера змінює масштаб
 
@@ -44,6 +48,8 @@ public class CameraZoom : MonoBehaviour
             case PlayerMode.UFO:  multiplier = ufoZoom;  break;
             default:              multiplier = cubeZoom; break;
         }
+
+        multiplier *= Mathf.Max(0.5f, 1f + (player.SpeedMultiplier - 1f) * speedZoom);
 
         float target = baseSize * multiplier;
         cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, target, ref velocity, smoothTime);

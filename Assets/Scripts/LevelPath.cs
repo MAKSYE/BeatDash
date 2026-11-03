@@ -10,6 +10,10 @@ public class LevelPath
     private readonly List<float> xs = new List<float>();   // X-координати вузлів: старт, орби, фініш
     private readonly bool hasFinish;
 
+    // Зміни швидкості вздовж шляху: з відстані sd[i] діє множник sm[i] (перший запис діє від старту)
+    private readonly List<float> sd = new List<float> { 0f };
+    private readonly List<float> sm = new List<float> { 1f };
+
     // Повна довжина шляху до фінішу (0, якщо фініш не заданий)
     public float Total { get; private set; }
 
@@ -55,6 +59,81 @@ public class LevelPath
                     + ", а наступний вузол (орб чи фініш) лежить в іншому боці.");
             }
         }
+    }
+
+    // Додає портали швидкості (SpeedPortal) до шляху: потрібно, щоб музика відповідала місцю на рівні.
+    // Викликати після конструктора.
+    public void SetSpeedPortals(SpeedPortal[] portals)
+    {
+        if (portals == null || portals.Length == 0) return;
+
+        List<KeyValuePair<float, float>> list = new List<KeyValuePair<float, float>>();
+        foreach (SpeedPortal p in portals)
+            list.Add(new KeyValuePair<float, float>(Distance(p.afterReverseOrbs, p.transform.position.x), p.Multiplier));
+
+        list.Sort((a, b) => a.Key.CompareTo(b.Key));
+
+        foreach (KeyValuePair<float, float> kv in list)
+        {
+            if (kv.Key <= sd[sd.Count - 1] + 0.0001f)
+            {
+                sm[sm.Count - 1] = kv.Value;   // портал на початку чи в тій самій точці: просто міняє поточний множник
+            }
+            else
+            {
+                sd.Add(kv.Key);
+                sm.Add(kv.Value);
+            }
+        }
+    }
+
+    // Множник швидкості на відстані d від старту
+    public float MultiplierAt(float d)
+    {
+        float m = sm[0];
+        for (int i = 0; i < sd.Count; i++)
+        {
+            if (sd[i] <= d + 0.0001f) m = sm[i];
+        }
+        return m;
+    }
+
+    // Скільки секунд гравець їде від старту до відстані d (базова швидкість baseSpeed × множники порталів)
+    public float TimeAtDistance(float d, float baseSpeed)
+    {
+        baseSpeed = Mathf.Max(0.01f, baseSpeed);
+        if (d <= 0f) return d / (baseSpeed * sm[0]);
+
+        float t = 0f;
+        for (int i = 0; i < sd.Count; i++)
+        {
+            float segStart = sd[i];
+            bool last = i + 1 >= sd.Count;
+            float segEnd = last ? float.PositiveInfinity : sd[i + 1];
+
+            if (d <= segEnd) return t + (d - segStart) / (baseSpeed * sm[i]);
+            t += (segEnd - segStart) / (baseSpeed * sm[i]);
+        }
+        return t;
+    }
+
+    // Яку відстань від старту гравець проїде за seconds секунд
+    public float DistanceAtTime(float seconds, float baseSpeed)
+    {
+        baseSpeed = Mathf.Max(0.01f, baseSpeed);
+        if (seconds <= 0f) return seconds * baseSpeed * sm[0];
+
+        float rem = seconds;
+        for (int i = 0; i < sd.Count; i++)
+        {
+            bool last = i + 1 >= sd.Count;
+            float speed = baseSpeed * sm[i];
+            float segTime = last ? float.PositiveInfinity : (sd[i + 1] - sd[i]) / speed;
+
+            if (rem <= segTime) return sd[i] + rem * speed;
+            rem -= segTime;
+        }
+        return sd[sd.Count - 1];
     }
 
     // Пройдений шлях від старту, коли гравець пройшов leg орбів і зараз стоїть у точці x

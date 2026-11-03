@@ -39,7 +39,7 @@ public partial class PlayerController
 
         if (isDead || isLevelComplete) return;   // блінк міг дійти до фінішу
 
-        float vx = blinkHoldTimer > 0f ? 0f : moveSpeed * moveDir;
+        float vx = blinkHoldTimer > 0f ? 0f : CurrentSpeed * moveDir;
         rb.linearVelocity = new Vector2(vx, vy);
     }
 
@@ -92,8 +92,10 @@ public partial class PlayerController
         rb.position = to;
         transform.position = new Vector3(to.x, to.y, transform.position.z);
 
+        BreakColorTrail();   // слід не тягнеться лінією через телепорт
+
         blinkCooldownTimer = blinkCooldown;
-        blinkHoldTimer = blinkKeepsSync ? Mathf.Abs(delta.x) / Mathf.Max(0.01f, moveSpeed) : 0f;
+        blinkHoldTimer = blinkKeepsSync ? Mathf.Abs(delta.x) / Mathf.Max(0.01f, CurrentSpeed) : 0f;
 
         if (blinkSound != null) UISound.Play(blinkSound);
 

@@ -1,17 +1,21 @@
 using UnityEngine;
 
-// Пульсація при дотику гравця: повісь на орб, джамп-пад, портал або будь-який інший об'єкт.
-// Нічого в інших скриптах міняти не треба: скрипт сам ловить момент, коли гравець зайшов у тригер
-// (або вдарився об колайдер) і ненадовго збільшує об'єкт та/або робить спалах кольору.
-// Додатково може "дихати" постійно, щоб інтерактивні об'єкти вирізнялись на тлі.
+// Пульсація й кольоровий слід при АКТИВАЦІЇ об'єкта гравцем. Повісь на орб, джамп-пад чи портал.
+//   Орби (Orb, ReverseOrb): пульсують лише коли гравець НАТИСНУВ кнопку на орбі (PlayerController сам викликає Activate).
+//   Пади й портали: активуються самим дотиком, тож пульсують при дотику.
+// Після активації гравець лишає кольоровий слід на кілька секунд (колір = колір спрайта об'єкта,
+// або свій, якщо ввімкнено Custom Trail Color). Налаштування сліду (тривалість, ширина) у компоненті ColorTrail
+// на гравці; якщо його немає, він додається сам зі стандартними значеннями.
 //
 // Порада: якщо спрайт лежить у дочірньому об'єкті (Visual), став його в Target: тоді колайдер
-// не змінює розмір разом із пульсацією. Не вішай разом із ReverseOrb на один Transform:
-// у ReverseOrb уже є власна пульсація при використанні.
+// не змінює розмір разом із пульсацією. Не вішай разом із ReverseOrb на один Transform для пульсації:
+// у ReverseOrb уже є власна. У такому разі став у Target дочірній об'єкт зі спрайтом.
 public class TriggerPulse : MonoBehaviour
 {
     [Header("Коли пульсувати")]
     public string playerTag = "Player";
+    [Tooltip("Пульсувати від самого дотику гравця. Для орбів вимикається автоматично: вони пульсують лише при натисканні")]
+    public bool pulseOnTouch = true;
 
     [Header("Пульсація розміру")]
     [Tooltip("Що масштабувати. Порожньо = цей об'єкт")]
@@ -28,6 +32,12 @@ public class TriggerPulse : MonoBehaviour
     public Color flashColor = Color.white;
     [Range(0f, 1f)] public float flashStrength = 0.8f;
 
+    [Header("Слід за гравцем")]
+    public bool givesTrail = true;
+    [Tooltip("Вимкнено = колір сліду береться зі спрайта цього об'єкта")]
+    public bool customTrailColor = false;
+    public Color trailColor = Color.cyan;
+
     [Header("Звук (необов'язково)")]
     public AudioClip sound;
 
@@ -41,6 +51,17 @@ public class TriggerPulse : MonoBehaviour
     private float timer;                   // скільки ще триває пульсація
     private bool needsReset;
 
+    // Колір сліду, який отримає гравець
+    public Color TrailColor
+    {
+        get
+        {
+            Color c = customTrailColor ? trailColor : baseColor;
+            c.a = 1f;
+            return c;
+        }
+    }
+
     void Awake()
     {
         if (target == null) target = transform;
@@ -48,30 +69,41 @@ public class TriggerPulse : MonoBehaviour
 
         if (sprite == null) sprite = GetComponentInChildren<SpriteRenderer>();
         if (sprite != null) baseColor = sprite.color;
+
+        // орби активуються натисканням, а не дотиком
+        if (GetComponent<Orb>() != null || GetComponent<ReverseOrb>() != null) pulseOnTouch = false;
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        TryPulse(other);
+        TryTouch(other);
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        TryPulse(collision.collider);
+        TryTouch(collision.collider);
     }
 
-    private void TryPulse(Collider2D other)
+    private void TryTouch(Collider2D other)
     {
+        if (!pulseOnTouch) return;
         if (timer > 0f) return;   // у гравця два колайдери: другий дотик у ту саму мить ігноруємо
 
-        bool isPlayer = other.CompareTag(playerTag)
-            || (other.attachedRigidbody != null && other.attachedRigidbody.CompareTag(playerTag));
+        PlayerController pc = other.GetComponentInParent<PlayerController>();
+        bool isPlayer = pc != null || other.CompareTag(playerTag);
         if (!isPlayer) return;
 
-        Pulse();
+        Activate(pc);
     }
 
-    // Можна викликати й з інших скриптів: GetComponent<TriggerPulse>().Pulse();
+    // Активація: пульсація + кольоровий слід гравця. Орби викликає PlayerController у момент натискання.
+    public void Activate(PlayerController player)
+    {
+        Pulse();
+        if (givesTrail && player != null) player.ActivateTrail(TrailColor);
+    }
+
+    // Лише пульсація (можна викликати й з інших скриптів)
     public void Pulse()
     {
         timer = Mathf.Max(0.05f, duration);

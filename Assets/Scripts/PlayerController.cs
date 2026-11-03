@@ -11,6 +11,7 @@ using UnityEngine.EventSystems;
 //    PlayerController.Ufo.cs          UFO: фізика
 //    PlayerController.Orbs.cs         орби (спільна логіка, орб розвороту)
 //    PlayerController.Blink.cs        режим Blink (телепорт уперед)
+//    PlayerController.Ball.cs         режим Ball (куля: клік перекидає гравітацію)
 //    PlayerController.Collisions.cs   зіткнення й тригери (шипи, монети, фініш)
 //    PlayerController.LevelBounds.cs  межі рівня (стеля, підлога), гізмо
 //    PlayerController.Practice.cs     практика й чекпоінти
@@ -19,7 +20,7 @@ using UnityEngine.EventSystems;
 // ============================================================================
 
 // Нові режими додаємо в кінець, щоб збережені значення Target Mode у порталах не зламались
-public enum PlayerMode { Cube, Ship, UFO, Blink }
+public enum PlayerMode { Cube, Ship, UFO, Blink, Ball }
 
 public partial class PlayerController : MonoBehaviour
 {
@@ -74,6 +75,19 @@ public partial class PlayerController : MonoBehaviour
     public Vector2 ufoSolidOffset = Vector2.zero;    // додатковий зсув до базового Offset
     public Vector2 ufoTriggerSize = Vector2.zero;    // тригер-хітбокс (шипи, орби, монети)
     public Vector2 ufoTriggerOffset = Vector2.zero;
+
+    [Header("Ball (куля: клік на поверхні перекидає гравітацію)")]
+    public float ballGravityMultiplier = 0.9f;   // множник до базової гравітації
+    public float ballFlipImpulse = 6f;           // поштовх до нової поверхні при перекиданні
+    public float ballOrbForceMultiplier = 0.6f;  // орби в режимі Ball перекидають гравітацію з цією часткою сили
+    public float ballRollSpeed = 700f;           // швидкість обертання, градусів за секунду
+    public float ballHitboxScale = 0.85f;        // запасний варіант, якщо нижче розмір = 0
+
+    [Header("Ball Hitboxes (0 = брати розмір куба × Ball Hitbox Scale)")]
+    public Vector2 ballSolidSize = Vector2.zero;     // фізичний хітбокс (стіни, підлога)
+    public Vector2 ballSolidOffset = Vector2.zero;   // додатковий зсув до базового Offset
+    public Vector2 ballTriggerSize = Vector2.zero;   // тригер-хітбокс (шипи, орби, монети)
+    public Vector2 ballTriggerOffset = Vector2.zero;
 
     [Header("Blink (режим: клік = телепорт уперед)")]
     public float blinkDistance = 3.5f;        // на скільки одиниць телепортує вперед
@@ -242,6 +256,7 @@ public partial class PlayerController : MonoBehaviour
             case PlayerMode.Ship: FixedUpdateShip(); break;
             case PlayerMode.UFO:  FixedUpdateUfo();  break;
             case PlayerMode.Blink: FixedUpdateBlink(); break;
+            case PlayerMode.Ball:  FixedUpdateBall();  break;
             default:              FixedUpdateCube(); break;
         }
     }

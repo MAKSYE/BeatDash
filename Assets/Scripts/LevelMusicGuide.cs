@@ -6,6 +6,7 @@ using UnityEditor;
 // Лінійка музики для редактора рівня: у Scene view малює лінії секунд і долей, тож видно,
 // де на рівні яка секунда пісні. Швидкість гравця стала, тому відстань = швидкість × час.
 // Якщо на рівні є орби розвороту (ReverseOrb), лінійка йде по шляху гравця: вправо, вліво, знову вправо...
+// Портали швидкості (SpeedPortal) теж враховуються: після 2x лінії секунд стоять удвічі рідше.
 // (лінії пізніших ділянок лягають поверх ліній попередніх, бо вони на тих самих X).
 // Прослуховування з лінією, що їде по рівню, вмикається кнопками в Inspector (потрібен скрипт
 // LevelMusicGuideEditor у папці Editor). Повісь на порожній об'єкт сцени (наприклад, "LevelGuide").
@@ -75,6 +76,7 @@ public class LevelMusicGuide : MonoBehaviour
             if (cachedPath == null || Time.realtimeSinceStartup - pathBuiltAt > 0.3f)
             {
                 cachedPath = new LevelPath(StartX, float.NaN, FindObjectsByType<ReverseOrb>());
+                cachedPath.SetSpeedPortals(FindObjectsByType<SpeedPortal>());
                 pathBuiltAt = Time.realtimeSinceStartup;
             }
             return cachedPath;
@@ -85,7 +87,8 @@ public class LevelMusicGuide : MonoBehaviour
     public float XAtTime(float t)
     {
         int leg;
-        return Path.XAtDistance((t - musicOffsetSeconds) * Speed, out leg);
+        float d = Path.DistanceAtTime(t - musicOffsetSeconds, Speed);   // з урахуванням порталів швидкості
+        return Path.XAtDistance(d, out leg);
     }
 
     // секунда пісні, яка звучить у позиції x; leg = скільки орбів розвороту вже пройдено
@@ -93,7 +96,7 @@ public class LevelMusicGuide : MonoBehaviour
     public float TimeAtX(float x, int leg = 0)
     {
         float s = Speed;
-        return s > 0.01f ? Path.Distance(leg, x) / s + musicOffsetSeconds : 0f;
+        return s > 0.01f ? Path.TimeAtDistance(Path.Distance(leg, x), s) + musicOffsetSeconds : 0f;
     }
 
     public float EndTime

@@ -41,6 +41,11 @@ public partial class PlayerController
 
         if (orbObj == null) return false;
 
+        // пульсація орба й кольоровий слід гравця (колір беремо в орба)
+        TriggerPulse pulse = orbObj.GetComponent<TriggerPulse>();
+        if (pulse != null) pulse.Activate(this);
+        else ActivateTrail(GetTriggerColor(orbObj));
+
         if (reverse != null)
         {
             // Орб розвороту: міняємо напрямок руху, вертикальну швидкість не чіпаємо
@@ -59,11 +64,19 @@ public partial class PlayerController
                 SetGravity(-gravityDir);
                 newVy = -gravityDir * Mathf.Abs(orb.orbForce);
             }
+            else if (mode == PlayerMode.Ball)
+            {
+                // у кулі будь-який орб перекидає гравітацію (слабший поштовх до нової поверхні)
+                float force = (orb != null ? Mathf.Abs(orb.orbForce) : jumpForce) * ballOrbForceMultiplier;
+                SetGravity(-gravityDir);
+                newVy = -gravityDir * force;
+            }
             else
             {
                 newVy = (orb != null ? orb.orbForce : jumpForce) * gravityDir;
             }
         }
+
         orbsInZone.Remove(orbObj);
         jumpBufferTimer = 0f;
         holdConsumed = true;

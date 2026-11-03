@@ -28,7 +28,7 @@ public partial class PlayerController
             vy = orbVy;
         }
 
-        rb.linearVelocity = new Vector2(moveSpeed * moveDir, vy);
+        rb.linearVelocity = new Vector2(CurrentSpeed * moveDir, vy);
     }
 
     private void CheckGround()

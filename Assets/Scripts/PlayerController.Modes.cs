@@ -14,6 +14,9 @@ public partial class PlayerController
             case PlayerMode.UFO:
                 rb.gravityScale = baseGravityScale * ufoGravityMultiplier * gravityDir;
                 break;
+            case PlayerMode.Ball:
+                rb.gravityScale = baseGravityScale * ballGravityMultiplier * gravityDir;
+                break;
             default:
                 rb.gravityScale = baseGravityScale * gravityDir;
                 break;
@@ -26,6 +29,7 @@ public partial class PlayerController
         {
             case PlayerMode.Ship: return shipHitboxScale;
             case PlayerMode.UFO: return ufoHitboxScale;
+            case PlayerMode.Ball: return ballHitboxScale;
             default: return 1f;
         }
     }
@@ -58,6 +62,12 @@ public partial class PlayerController
                 triggerSize = PickSize(ufoTriggerSize, triggerSize);
                 solidExtra = ufoSolidOffset;
                 triggerExtra = ufoTriggerOffset;
+                break;
+            case PlayerMode.Ball:
+                solidSize = PickSize(ballSolidSize, solidSize);
+                triggerSize = PickSize(ballTriggerSize, triggerSize);
+                solidExtra = ballSolidOffset;
+                triggerExtra = ballTriggerOffset;
                 break;
             default:
                 solidSize = solidBaseSize;
@@ -102,7 +112,7 @@ public partial class PlayerController
 
         ApplyHitboxes();
         UpdateVisualFlip();
-        if (rb != null) rb.linearVelocity = new Vector2(moveSpeed * moveDir, rb.linearVelocity.y);
+        if (rb != null) rb.linearVelocity = new Vector2(CurrentSpeed * moveDir, rb.linearVelocity.y);
 
         if (snapCamera && Camera.main != null)
         {
@@ -150,7 +160,7 @@ public partial class PlayerController
         if (mode == PlayerMode.Ship)
         {
             // корабель повертається носом за напрямком руху
-            float target = Mathf.Atan2(rb.linearVelocity.y, Mathf.Max(0.01f, moveSpeed)) * Mathf.Rad2Deg * moveDir;
+            float target = Mathf.Atan2(rb.linearVelocity.y, Mathf.Max(0.01f, CurrentSpeed)) * Mathf.Rad2Deg * moveDir;
             float z = visualModel.localEulerAngles.z;
             float newZ = Mathf.LerpAngle(z, target, shipRotationLerp * Time.deltaTime);
             visualModel.localRotation = Quaternion.Euler(0f, 0f, newZ);
@@ -164,6 +174,14 @@ public partial class PlayerController
             float z = visualModel.localEulerAngles.z;
             float newZ = Mathf.LerpAngle(z, target, ufoRotationLerp * Time.deltaTime);
             visualModel.localRotation = Quaternion.Euler(0f, 0f, newZ);
+            return;
+        }
+
+        if (mode == PlayerMode.Ball)
+        {
+            // куля котиться: на землі за рухом, на стелі навпаки (через gravityDir), у повітрі продовжує крутитись
+            float spin = ballRollSpeed * (CurrentSpeed / Mathf.Max(0.01f, moveSpeed));
+            visualModel.Rotate(Vector3.forward, -spin * gravityDir * moveDir * Time.deltaTime);
             return;
         }
 

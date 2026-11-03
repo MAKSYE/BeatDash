@@ -30,6 +30,10 @@ public class PlayerSkin : MonoBehaviour
     public float cubeInUfoScale = 0.5f;     // розмір куба відносно звичайного
     public int ufoCubeOrderOffset = -1;     // -1 = куб за корпусом (видно крізь "купол"), 1 = перед корпусом
 
+    [Header("Куля (Ball)")]
+    public Sprite ballSprite;               // порожньо = лишається спрайт куба
+    public Color ballColor = Color.white;   // колір кулі (діє, лише коли призначено спрайт)
+
     [Header("Куди ставити")]
     public SpriteRenderer target;           // SpriteRenderer на дочірньому Visual; якщо порожньо, знайдеться сам
 
@@ -85,6 +89,12 @@ public class PlayerSkin : MonoBehaviour
             case PlayerMode.UFO:
                 ApplyVehicle(ufoSprite, ufoColor, showCubeInUfo,
                              cubeInUfoOffset, cubeInUfoScale, ufoCubeOrderOffset);
+                break;
+
+            case PlayerMode.Ball:
+                target.sprite = ballSprite != null ? ballSprite : cubeSprite;
+                target.color = ballSprite != null ? ballColor : cubeColor;
+                innerCube.gameObject.SetActive(false);
                 break;
 
             default:
