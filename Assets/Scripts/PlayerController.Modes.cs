@@ -17,6 +17,9 @@ public partial class PlayerController
             case PlayerMode.Ball:
                 rb.gravityScale = baseGravityScale * ballGravityMultiplier * gravityDir;
                 break;
+            case PlayerMode.Wave:
+                rb.gravityScale = 0f;   // швидкість по вертикалі задаємо самі
+                break;
             default:
                 rb.gravityScale = baseGravityScale * gravityDir;
                 break;
@@ -30,6 +33,7 @@ public partial class PlayerController
             case PlayerMode.Ship: return shipHitboxScale;
             case PlayerMode.UFO: return ufoHitboxScale;
             case PlayerMode.Ball: return ballHitboxScale;
+            case PlayerMode.Wave: return waveHitboxScale;
             default: return 1f;
         }
     }
@@ -69,6 +73,12 @@ public partial class PlayerController
                 solidExtra = ballSolidOffset;
                 triggerExtra = ballTriggerOffset;
                 break;
+            case PlayerMode.Wave:
+                solidSize = PickSize(waveSolidSize, solidSize);
+                triggerSize = PickSize(waveTriggerSize, triggerSize);
+                solidExtra = waveSolidOffset;
+                triggerExtra = waveTriggerOffset;
+                break;
             default:
                 solidSize = solidBaseSize;
                 triggerSize = triggerBaseSize;
@@ -103,6 +113,7 @@ public partial class PlayerController
 
         if (visualModel != null) visualModel.localRotation = Quaternion.identity;
         UpdateVisualFlip();
+        SetWaveTrail(mode == PlayerMode.Wave);   // слід-зигзаг лише в режимі Wave
     }
 
     // Змінює напрямок руху (1 = вправо, -1 = вліво). Викликається орбом розвороту, респауном і тестовим стартом.
@@ -146,7 +157,7 @@ public partial class PlayerController
     {
         if (visualModel == null) return;
         // корабель, UFO й Blink дивляться носом у бік руху й перевертаються разом із гравітацією; куб лише крутиться
-        bool flat = mode == PlayerMode.Ship || mode == PlayerMode.UFO || mode == PlayerMode.Blink;
+        bool flat = mode == PlayerMode.Ship || mode == PlayerMode.UFO || mode == PlayerMode.Blink || mode == PlayerMode.Wave;
         float flipY = flat ? gravityDir : 1f;
         float flipX = flat ? moveDir : 1f;
         visualModel.localScale = new Vector3(visualBaseScale.x * flipX, visualBaseScale.y * flipY, visualBaseScale.z);
@@ -173,6 +184,16 @@ public partial class PlayerController
             float target = Mathf.Clamp(rb.linearVelocity.y * ufoTiltFactor, -ufoMaxTilt, ufoMaxTilt) * moveDir;
             float z = visualModel.localEulerAngles.z;
             float newZ = Mathf.LerpAngle(z, target, ufoRotationLerp * Time.deltaTime);
+            visualModel.localRotation = Quaternion.Euler(0f, 0f, newZ);
+            return;
+        }
+
+        if (mode == PlayerMode.Wave)
+        {
+            // хвиля повертається носом за напрямком руху (на підлозі, де вертикальна швидкість 0, лягає горизонтально)
+            float target = Mathf.Atan2(rb.linearVelocity.y, Mathf.Max(0.01f, CurrentSpeed)) * Mathf.Rad2Deg * moveDir;
+            float z = visualModel.localEulerAngles.z;
+            float newZ = Mathf.LerpAngle(z, target, waveRotationLerp * Time.deltaTime);
             visualModel.localRotation = Quaternion.Euler(0f, 0f, newZ);
             return;
         }

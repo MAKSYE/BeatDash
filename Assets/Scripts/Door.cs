@@ -22,8 +22,24 @@ public class Door : MonoBehaviour
     private bool playerInside;
     private bool blockUntilExit;           // щойно вийшли з цих дверей: не вхоплювати гравця одразу назад
     private PlayerHealth player;
+    private Collider2D playerCol;
+    private Collider2D myCol;
+    private float nextUseTime;             // раніше це була static-змінна: переживала перезавантаження сцени й блокувала двері
 
-    private static float lastUseTime = -10f;
+    void Awake()
+    {
+        myCol = GetComponent<Collider2D>();
+    }
+
+    void OnEnable()
+    {
+        // чистий стан щоразу, коли двері вмикаються (старт сцени, рестарт)
+        playerInside = false;
+        blockUntilExit = false;
+        player = null;
+        playerCol = null;
+        nextUseTime = 0f;
+    }
 
     void Start()
     {
@@ -32,11 +48,19 @@ public class Door : MonoBehaviour
 
     void Update()
     {
+        // запобіжник: якщо подію виходу з тригера пропущено, стан не має застрягти
+        if (playerInside && (playerCol == null || myCol == null || !myCol.IsTouching(playerCol)))
+        {
+            playerInside = false;
+            blockUntilExit = false;
+        }
+
         bool canUse = playerInside && !blockUntilExit && target != null && player != null && !player.IsDead;
 
         if (hint != null) hint.SetActive(canUse && !autoEnter);
 
-        if (canUse && !autoEnter && !PauseMenu.isPaused && Input.GetKeyDown(interactKey))
+        // Time.timeScale замість PauseMenu.isPaused: застряглий static-прапорець паузи не блокуватиме двері
+        if (canUse && !autoEnter && Time.timeScale > 0f && Input.GetKeyDown(interactKey))
             Use();
     }
 
@@ -46,6 +70,7 @@ public class Door : MonoBehaviour
         if (h == null) return;
 
         player = h;
+        playerCol = other;
         playerInside = true;
 
         if (autoEnter && !blockUntilExit && target != null && !h.IsDead) Use();
@@ -61,8 +86,9 @@ public class Door : MonoBehaviour
 
     private void Use()
     {
-        if (Time.time < lastUseTime + cooldown) return;
-        lastUseTime = Time.time;
+        if (Time.time < nextUseTime) return;
+        nextUseTime = Time.time + cooldown;
+        target.nextUseTime = Time.time + cooldown;
 
         Vector3 dest = target.arrivePoint != null ? target.arrivePoint.position : target.transform.position;
 

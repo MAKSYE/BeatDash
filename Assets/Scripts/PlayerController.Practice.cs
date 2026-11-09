@@ -213,6 +213,7 @@ public partial class PlayerController
         blinkCooldownTimer = 0f;
         blinkHoldTimer = 0f;
         StopColorTrail();
+        ClearWaveTrail();
 
         rb.position = cp.pos;
         transform.position = new Vector3(cp.pos.x, cp.pos.y, transform.position.z);

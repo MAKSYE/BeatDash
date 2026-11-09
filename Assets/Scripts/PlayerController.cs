@@ -12,6 +12,7 @@ using UnityEngine.EventSystems;
 //    PlayerController.Orbs.cs         орби (спільна логіка, орб розвороту)
 //    PlayerController.Blink.cs        режим Blink (телепорт уперед)
 //    PlayerController.Ball.cs         режим Ball (куля: клік перекидає гравітацію)
+//    PlayerController.Wave.cs         режим Wave (хвиля: діагональний політ)
 //    PlayerController.Collisions.cs   зіткнення й тригери (шипи, монети, фініш)
 //    PlayerController.LevelBounds.cs  межі рівня (стеля, підлога), гізмо
 //    PlayerController.Practice.cs     практика й чекпоінти
@@ -20,7 +21,7 @@ using UnityEngine.EventSystems;
 // ============================================================================
 
 // Нові режими додаємо в кінець, щоб збережені значення Target Mode у порталах не зламались
-public enum PlayerMode { Cube, Ship, UFO, Blink, Ball }
+public enum PlayerMode { Cube, Ship, UFO, Blink, Ball, Wave }
 
 public partial class PlayerController : MonoBehaviour
 {
@@ -79,7 +80,6 @@ public partial class PlayerController : MonoBehaviour
     [Header("Ball (куля: клік на поверхні перекидає гравітацію)")]
     public float ballGravityMultiplier = 0.9f;   // множник до базової гравітації
     public float ballFlipImpulse = 6f;           // поштовх до нової поверхні при перекиданні
-    public float ballOrbForceMultiplier = 0.6f;  // орби в режимі Ball перекидають гравітацію з цією часткою сили
     public float ballRollSpeed = 700f;           // швидкість обертання, градусів за секунду
     public float ballHitboxScale = 0.85f;        // запасний варіант, якщо нижче розмір = 0
 
@@ -88,6 +88,20 @@ public partial class PlayerController : MonoBehaviour
     public Vector2 ballSolidOffset = Vector2.zero;   // додатковий зсув до базового Offset
     public Vector2 ballTriggerSize = Vector2.zero;   // тригер-хітбокс (шипи, орби, монети)
     public Vector2 ballTriggerOffset = Vector2.zero;
+
+    [Header("Wave (хвиля: утримання = вгору по діагоналі, відпускання = вниз)")]
+    public float waveSlope = 1f;                 // 1 = 45 градусів (вертикальна швидкість = горизонтальна)
+    public float waveRotationLerp = 30f;         // наскільки швидко хвиля повертається за напрямком
+    public float waveHitboxScale = 0.5f;         // запасний варіант, якщо нижче розмір = 0
+    public Color waveTrailColor = new Color(0.3f, 0.9f, 1f, 1f);   // колір сліду-зигзага
+    public float waveTrailWidth = 0.25f;
+    public float waveTrailTime = 0.5f;           // як довго живе слід
+
+    [Header("Wave Hitboxes (0 = брати розмір куба × Wave Hitbox Scale)")]
+    public Vector2 waveSolidSize = Vector2.zero;     // фізичний хітбокс (стіни, підлога)
+    public Vector2 waveSolidOffset = Vector2.zero;   // додатковий зсув до базового Offset
+    public Vector2 waveTriggerSize = Vector2.zero;   // тригер-хітбокс (шипи, монети)
+    public Vector2 waveTriggerOffset = Vector2.zero;
 
     [Header("Blink (режим: клік = телепорт уперед)")]
     public float blinkDistance = 3.5f;        // на скільки одиниць телепортує вперед
@@ -257,6 +271,7 @@ public partial class PlayerController : MonoBehaviour
             case PlayerMode.UFO:  FixedUpdateUfo();  break;
             case PlayerMode.Blink: FixedUpdateBlink(); break;
             case PlayerMode.Ball:  FixedUpdateBall();  break;
+            case PlayerMode.Wave:  FixedUpdateWave();  break;
             default:              FixedUpdateCube(); break;
         }
     }

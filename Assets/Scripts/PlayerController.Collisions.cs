@@ -30,8 +30,8 @@ public partial class PlayerController
 
         foreach (ContactPoint2D contact in collision.contacts)
         {
-            // Корабель і UFO: підлога й стеля безпечні, виступи ковзають, вбиває лише справжня стіна
-            if (mode == PlayerMode.Ship || mode == PlayerMode.UFO)
+            // Корабель, UFO й хвиля: підлога й стеля безпечні, виступи ковзають, вбиває лише справжня стіна
+            if (mode == PlayerMode.Ship || mode == PlayerMode.UFO || mode == PlayerMode.Wave)
             {
                 RecordShipContact(collision, contact);
 

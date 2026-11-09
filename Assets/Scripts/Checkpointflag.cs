@@ -1,8 +1,10 @@
 using UnityEngine;
 
-// Прапорець чекпоінта: після дотику гравець відроджується тут після падіння в прірву.
+// Прапорець чекпоінта: після дотику гравець відроджується тут (після удару чи падіння).
 // Чекпоінт завжди найдальший: якщо гравець повернувся й торкнувся ранішого прапорця, респаун НЕ відкотиться.
 // Потрібен Collider2D з Is Trigger.
+// Стан "який чекпоінт найдальший" тепер живе на PlayerHealth (а не в static-змінних),
+// тому після перезавантаження сцени він завжди починається з нуля.
 public class CheckpointFlag : MonoBehaviour
 {
     public Vector2 respawnOffset = new Vector2(0f, 0.5f);   // де саме з'явиться гравець відносно прапорця
@@ -11,25 +13,13 @@ public class CheckpointFlag : MonoBehaviour
     public Color activeColor = Color.green;
 
     [Header("Порядок")]
-    [Tooltip("Номер прапорця на рівні (більший = далі). -1 = рахується автоматично зліва направо за позицією X. Для рівня вгору ставь вручну: 0, 1, 2...")]
+    [Tooltip("Номер прапорця на рівні (більший = далі). -1 = рахується автоматично зліва направо за позицією X. Для рівня вгору став вручну: 0, 1, 2...")]
     public int order = -1;
 
-    // стан на рівні (скидається при завантаженні сцени)
-    private static CheckpointFlag current;
-    private static int furthestOrder = -1;
-    private static ulong lastSceneHandle = 0; // Змінено тип з int на ulong
+    private bool isActive;
 
     void Start()
     {
-        // нова сцена (рестарт, перехід): забуваємо старий стан
-        ulong handle = gameObject.scene.handle.GetRawData(); // Змінено тип на ulong
-        if (handle != lastSceneHandle)
-        {
-            lastSceneHandle = handle;
-            current = null;
-            furthestOrder = -1;
-        }
-
         if (sprite == null) sprite = GetComponentInChildren<SpriteRenderer>();
         SetColor(false);
 
@@ -39,8 +29,7 @@ public class CheckpointFlag : MonoBehaviour
     // номер за позицією X серед усіх прапорців на сцені
     private int AutoOrder()
     {
-        // Виправлено: замінено застарілий FindObjectsSortMode на FindObjectsInactive
-        CheckpointFlag[] all = FindObjectsByType<CheckpointFlag>(FindObjectsInactive.Exclude);
+        CheckpointFlag[] all = FindObjectsByType<CheckpointFlag>();
         int rank = 0;
         foreach (CheckpointFlag f in all)
         {
@@ -52,20 +41,20 @@ public class CheckpointFlag : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (current == this) return;
+        if (isActive) return;
 
         PlayerHealth health = other.GetComponentInParent<PlayerHealth>();
-        if (health == null) return;
+        if (health == null || health.IsDead) return;
 
-        // раніший прапорець, ніж уже активований: ігноруємо
-        if (order < furthestOrder) return;
+        // гравець сам вирішує, чи цей прапорець далі за вже активований
+        if (!health.TrySetCheckpoint(order, transform.position + (Vector3)respawnOffset)) return;
 
-        health.SetCheckpoint(transform.position + (Vector3)respawnOffset);
-
-        if (current != null) current.SetColor(false);
-        current = this;
-        furthestOrder = order;
-        SetColor(true);
+        // підсвічуємо лише цей прапорець, решту гасимо
+        foreach (CheckpointFlag f in FindObjectsByType<CheckpointFlag>())
+        {
+            f.isActive = (f == this);
+            f.SetColor(f.isActive);
+        }
     }
 
     private void SetColor(bool active)

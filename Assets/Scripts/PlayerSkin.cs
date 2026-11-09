@@ -34,6 +34,10 @@ public class PlayerSkin : MonoBehaviour
     public Sprite ballSprite;               // порожньо = лишається спрайт куба
     public Color ballColor = Color.white;   // колір кулі (діє, лише коли призначено спрайт)
 
+    [Header("Хвиля (Wave)")]
+    public Sprite waveSprite;               // порожньо = лишається спрайт куба
+    public Color waveColor = Color.white;   // колір хвилі (діє, лише коли призначено спрайт)
+
     [Header("Куди ставити")]
     public SpriteRenderer target;           // SpriteRenderer на дочірньому Visual; якщо порожньо, знайдеться сам
 
@@ -89,6 +93,12 @@ public class PlayerSkin : MonoBehaviour
             case PlayerMode.UFO:
                 ApplyVehicle(ufoSprite, ufoColor, showCubeInUfo,
                              cubeInUfoOffset, cubeInUfoScale, ufoCubeOrderOffset);
+                break;
+
+            case PlayerMode.Wave:
+                target.sprite = waveSprite != null ? waveSprite : cubeSprite;
+                target.color = waveSprite != null ? waveColor : cubeColor;
+                innerCube.gameObject.SetActive(false);
                 break;
 
             case PlayerMode.Ball:

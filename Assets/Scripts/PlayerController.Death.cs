@@ -64,6 +64,7 @@ public partial class PlayerController
         rb.linearVelocity = Vector2.zero;
         rb.simulated = false;
         StopColorTrail();
+        ClearWaveTrail();
 
         if (visualModel != null) visualModel.gameObject.SetActive(false);
 

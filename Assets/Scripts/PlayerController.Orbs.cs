@@ -64,13 +64,6 @@ public partial class PlayerController
                 SetGravity(-gravityDir);
                 newVy = -gravityDir * Mathf.Abs(orb.orbForce);
             }
-            else if (mode == PlayerMode.Ball)
-            {
-                // у кулі будь-який орб перекидає гравітацію (слабший поштовх до нової поверхні)
-                float force = (orb != null ? Mathf.Abs(orb.orbForce) : jumpForce) * ballOrbForceMultiplier;
-                SetGravity(-gravityDir);
-                newVy = -gravityDir * force;
-            }
             else
             {
                 newVy = (orb != null ? orb.orbForce : jumpForce) * gravityDir;

@@ -103,7 +103,11 @@ public class PlayerTrail : MonoBehaviour
         shape.rotation = new Vector3(0f, 0f, dir > 0 ? 180f : 0f);
 
         bool shouldEmit = true;
-        if (m == PlayerMode.UFO)
+        if (m == PlayerMode.Wave)
+        {
+            shouldEmit = false;   // у хвилі свій слід-зигзаг
+        }
+        else if (m == PlayerMode.UFO)
         {
             shouldEmit = emitInUfo;
         }

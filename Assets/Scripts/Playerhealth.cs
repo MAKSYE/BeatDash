@@ -42,6 +42,7 @@ public class PlayerHealth : MonoBehaviour
     private Rigidbody2D rb;
     private PlatformerController controller;
     private Vector3 respawnPoint;
+    private int checkpointOrder = -1;     // номер найдальшого активованого чекпоінта (новий гравець = -1)
     private float invulnerableUntil;
     private Coroutine blinkRoutine;
 
@@ -113,7 +114,17 @@ public class PlayerHealth : MonoBehaviour
         Die();
     }
 
-    // Викликається прапорцем чекпоінта
+    // Викликається прапорцем чекпоінта. Повертає false, якщо цей прапорець раніший за вже активований.
+    public bool TrySetCheckpoint(int order, Vector3 position)
+    {
+        if (order < checkpointOrder) return false;
+
+        checkpointOrder = order;
+        respawnPoint = position;
+        return true;
+    }
+
+    // Старий варіант без номера (лишається для сумісності)
     public void SetCheckpoint(Vector3 position)
     {
         respawnPoint = position;
