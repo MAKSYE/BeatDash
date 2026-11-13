@@ -19,7 +19,7 @@ public partial class PlayerController
         else if ((jumpHeld || jumpBufferTimer > 0f) && canGroundJump)
         {
             // Утримання або свіже натискання на землі (чи майже на землі) = стрибок
-            vy = jumpForce * gravityDir;
+            vy = jumpForce * JumpScale * gravityDir;
             lastGroundedTime = -10f;   // щоб не стрибнути двічі в межах coyote time
             jumpBufferTimer = 0f;
         }

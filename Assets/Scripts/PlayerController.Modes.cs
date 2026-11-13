@@ -89,6 +89,13 @@ public partial class PlayerController
         Vector2 so = solidBaseOffset + solidExtra;
         Vector2 to = triggerBaseOffset + triggerExtra;
 
+        // міні-режим: зменшуємо розмір і зсув хітбоксів
+        float mk = SizeScale;
+        solidSize *= mk;
+        triggerSize *= mk;
+        so *= mk;
+        to *= mk;
+
         if (solidBox != null)
         {
             solidBox.size = solidSize;
@@ -160,7 +167,8 @@ public partial class PlayerController
         bool flat = mode == PlayerMode.Ship || mode == PlayerMode.UFO || mode == PlayerMode.Blink || mode == PlayerMode.Wave;
         float flipY = flat ? gravityDir : 1f;
         float flipX = flat ? moveDir : 1f;
-        visualModel.localScale = new Vector3(visualBaseScale.x * flipX, visualBaseScale.y * flipY, visualBaseScale.z);
+        float k = SizeScale;
+        visualModel.localScale = new Vector3(visualBaseScale.x * flipX * k, visualBaseScale.y * flipY * k, visualBaseScale.z);
     }
 
     // Поворот візуальної моделі (викликається з Update)

@@ -3,9 +3,10 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-public enum SpeedPreset { Half, Normal, Double, Triple, Quad }
+// Порядок збігається зі старим (Half, Normal, Double, Triple, Quad), тож збережені в сцені портали не зіб'ються
+public enum SpeedPreset { Slow, Normal, Fast, VeryFast, ExtremelyFast }
 
-// Портал швидкості (як у GD): 0.5x, 1x, 2x, 3x, 4x від базової швидкості Move Speed гравця.
+// Портал швидкості (як у GD): 0.807x, 1x, 1.243x, 1.502x, 1.857x від базової швидкості Move Speed гравця.
 // Налаштування: порожній об'єкт зі спрайтом, колайдером Is Trigger і цим скриптом.
 // Щоб портал пульсував і давав кольоровий слід, додай на нього ще TriggerPulse.
 // Колір спрайта ставиться автоматично за пресетом (вимкни Auto Color, щоб фарбувати руками).
@@ -13,7 +14,7 @@ public enum SpeedPreset { Half, Normal, Double, Triple, Quad }
 [RequireComponent(typeof(Collider2D))]
 public class SpeedPortal : MonoBehaviour
 {
-    public SpeedPreset speed = SpeedPreset.Double;
+    public SpeedPreset speed = SpeedPreset.Fast;
 
     [Tooltip("Свій множник замість пресета (0 = використати пресет)")]
     public float customMultiplier = 0f;
@@ -41,15 +42,15 @@ public class SpeedPortal : MonoBehaviour
     {
         switch (p)
         {
-            case SpeedPreset.Half:   return 0.5f;
-            case SpeedPreset.Double: return 2f;
-            case SpeedPreset.Triple: return 3f;
-            case SpeedPreset.Quad:   return 4f;
-            default:                 return 1f;
+            case SpeedPreset.Slow:          return 0.807f;
+            case SpeedPreset.Fast:          return 1.243f;
+            case SpeedPreset.VeryFast:      return 1.502f;
+            case SpeedPreset.ExtremelyFast: return 1.857f;
+            default:                        return 1f;
         }
     }
 
-    // Колір за пресетом: жовтий 0.5x, блакитний 1x, зелений 2x, рожевий 3x, червоний 4x
+    // Колір за пресетом (як у GD): помаранчевий Slow, блакитний Normal, зелений Fast, рожевий Very Fast, червоний Extremely Fast
     public Color PresetColor
     {
         get
@@ -58,11 +59,11 @@ public class SpeedPortal : MonoBehaviour
 
             switch (speed)
             {
-                case SpeedPreset.Half:   return new Color(1f, 0.85f, 0.2f, 1f);
-                case SpeedPreset.Double: return new Color(0.3f, 1f, 0.4f, 1f);
-                case SpeedPreset.Triple: return new Color(1f, 0.3f, 0.8f, 1f);
-                case SpeedPreset.Quad:   return new Color(1f, 0.25f, 0.25f, 1f);
-                default:                 return new Color(0.3f, 0.7f, 1f, 1f);
+                case SpeedPreset.Slow:          return new Color(1f, 0.65f, 0.1f, 1f);
+                case SpeedPreset.Fast:          return new Color(0.3f, 1f, 0.4f, 1f);
+                case SpeedPreset.VeryFast:      return new Color(1f, 0.3f, 0.8f, 1f);
+                case SpeedPreset.ExtremelyFast: return new Color(1f, 0.25f, 0.25f, 1f);
+                default:                        return new Color(0.3f, 0.7f, 1f, 1f);
             }
         }
     }
@@ -108,7 +109,7 @@ public class SpeedPortal : MonoBehaviour
     {
         Gizmos.color = PresetColor;
         Gizmos.DrawWireSphere(transform.position, 0.7f);
-        Handles.Label(transform.position + Vector3.up * 1.1f, ">> x" + Multiplier.ToString("0.#"));
+        Handles.Label(transform.position + Vector3.up * 1.1f, ">> x" + Multiplier.ToString("0.###"));
     }
 #endif
 }

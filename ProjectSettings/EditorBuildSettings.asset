@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/LevelSelect.unity
     guid: 41030cd123c0ab644a843cac1d3ca776
+  - enabled: 1
+    path: Assets/Scenes/Thermodynamix.unity
+    guid: 382b5c4cfa18c4841a4db254707774cc
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

@@ -47,6 +47,10 @@ public class BackgroundCycle : MonoBehaviour
     [Range(0f, 1f)] public float parallaxFactor = 0.2f;     // 0 = фон стоїть на екрані, 1 = стоїть у світі
     public float zPosition = 10f;
 
+    [Header("Положення візерунка")]
+    [Tooltip("Зсув візерунка по висоті відносно центру камери: + угору, - вниз. Горизонт картинки лежить у її центрі")]
+    public float patternOffsetY = 0f;
+
     private Camera cam;
     private float tileWidth = 4f;                  // рахується з картинки, не задається руками
     private float lastAspect, lastOrtho;
@@ -395,7 +399,7 @@ public class BackgroundCycle : MonoBehaviour
             if (backgroundSprite != null)
                 backgroundSprite.transform.position = new Vector3(x, c.y, zPosition);
             if (patternOverlay != null)
-                patternOverlay.transform.position = new Vector3(x, c.y, zPosition - 0.1f);
+                patternOverlay.transform.position = new Vector3(x, c.y + patternOffsetY, zPosition - 0.1f);
         }
     }
 }

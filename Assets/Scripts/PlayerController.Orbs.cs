@@ -61,8 +61,14 @@ public partial class PlayerController
 
             if (orb != null && orb.flipsGravity)
             {
-                // Синій орб: перевертаємо гравітацію і даємо поштовх у бік нової "землі"
+                // Синій орб (Orb Force = 0): лише перевертає гравітацію, швидкість не чіпає.
+                // Зелений орб (Orb Force > 0): перевертає й штовхає до старої "землі" (проти нової гравітації), далі гравітація несе до протилежної сторони.
                 SetGravity(-gravityDir);
+                newVy = Mathf.Abs(orb.orbForce) > 0.01f ? gravityDir * Mathf.Abs(orb.orbForce) : rb.linearVelocity.y;
+            }
+            else if (orb != null && orb.pushesDown)
+            {
+                // Чорний орб: різкий поштовх до землі
                 newVy = -gravityDir * Mathf.Abs(orb.orbForce);
             }
             else
