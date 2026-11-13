@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 6b6822c76d28e144295b1e3d93324a21
+guid: be7bcedf76912114abfdda86cccd1047
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5213229242370633579
-    second: Door_0
+      213: -2828486259269243792
+    second: Door2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -51,7 +51,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 482
+  spritePixelsToUnits: 477
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Door_0
+      name: Door2_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 482
-        height: 929
+        width: 477
+        height: 698
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b6f2e24006c195840800000000000000
-      internalID: 5213229242370633579
+      spriteID: 07cee20bbb23fb8d0800000000000000
+      internalID: -2828486259269243792
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Door_0: 5213229242370633579
+      Door2_0: -2828486259269243792
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

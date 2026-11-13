@@ -13,6 +13,9 @@ public class ReverseOrb : MonoBehaviour
     [Tooltip("Номер за порядком проходження: 1 = перший орб розвороту на шляху, 2 = другий...")]
     public int order = 1;
 
+    [Tooltip("Скільки підкидає гравця при натисканні (вгору відносно гравітації), крім зміни напрямку. 0 = без підкидання. Для порівняння: сила звичайного жовтого орба, зазвичай 20")]
+    public float launchForce = 0f;
+
     public AudioClip useSound;
 
     [Header("Вигляд")]

@@ -52,7 +52,8 @@ public partial class PlayerController
             reverseCount++;
             reverse.OnUsed();
             SetMoveDir(LevelPath.DirFor(reverseCount));
-            newVy = rb.linearVelocity.y;
+            // підкидання (якщо задано Launch Force), інакше вертикальну швидкість не чіпаємо
+            newVy = Mathf.Abs(reverse.launchForce) > 0.01f ? reverse.launchForce * gravityDir : rb.linearVelocity.y;
         }
         else
         {
