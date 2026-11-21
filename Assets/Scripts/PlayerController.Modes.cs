@@ -99,12 +99,12 @@ public partial class PlayerController
         if (solidBox != null)
         {
             solidBox.size = solidSize;
-            solidBox.offset = new Vector2(so.x * moveDir, so.y);
+            solidBox.offset = new Vector2(so.x * moveDir, so.y * gravityDir);
         }
         if (triggerBox != null)
         {
             triggerBox.size = triggerSize;
-            triggerBox.offset = new Vector2(to.x * moveDir, to.y);
+            triggerBox.offset = new Vector2(to.x * moveDir, to.y * gravityDir);
         }
     }
 
@@ -145,6 +145,10 @@ public partial class PlayerController
         SetGravity(-gravityDir);
     }
 
+    [Header("Переворот гравітації")]
+    [Tooltip("Мінімальна швидкість до нової землі одразу після перевороту (портал, синій орб). Більше = різкіший переворот, менше = плавніший (у GD приблизно 8–12)")]
+    public float gravityFlipImpulse = 10f;
+
     // Викликається порталами гравітації та синім орбом
     public void SetGravity(int dir)
     {
@@ -155,9 +159,20 @@ public partial class PlayerController
         gravityFlipGrace = GravityFlipGraceTime;
 
         UpdateVisualFlip();
+        ApplyHitboxes();   // вертикальний зсув хітбоксів дзеркалиться разом із гравітацією
 
-        // частково гасимо вертикальну швидкість, щоб розворот був м'якшим
-        rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * 0.5f);
+        // як у GD: після перевороту гравець одразу летить до нової "землі", а не зависає на інерції старого руху.
+        // Якщо він і так рухається в той бік швидше за імпульс, швидкість лишається.
+        float toward = -gravityDir;   // бік нової землі
+        float vy = rb.linearVelocity.y;
+        if (vy * toward < gravityFlipImpulse) vy = toward * gravityFlipImpulse;
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, vy);
+
+        // після перевороту старе "я стою на землі" й утримана кнопка не мають давати стрибок:
+        // інакше FixedUpdate куба перебиває поштовх пада/орба власним стрибком у протилежний бік
+        lastGroundedTime = -10f;
+        jumpBufferTimer = 0f;
+        holdConsumed = true;
     }
 
     private void UpdateVisualFlip()

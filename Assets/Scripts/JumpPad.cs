@@ -10,8 +10,16 @@ public class JumpPad : MonoBehaviour
     [Tooltip("Увімкніть ТІЛЬКИ для Блакитного пада!")]
     [SerializeField] private bool flipsGravity = false; 
 
-    // Прапорець створюється для КОЖНОГО пада окремо
-    private bool hasTriggered = false; 
+    [Header("Захист від подвійного спрацьовування")]
+    [Tooltip("Додаткова пауза після спрацювання в секундах. 0 = пад спрацьовує на кожен новий дотик (рекомендовано). " +
+             "Від другого колайдера гравця в ТОМУ Ж фізичному кроці пад захищений завжди")]
+    [SerializeField] private float cooldown = 0f;
+
+    [Tooltip("Писати в Console, що відбувається (для налагодження)")]
+    [SerializeField] private bool debugLog = false;
+
+    private float lastTriggerTime = -10f;
+    private float lastTriggerFixedTime = -10f;
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
@@ -20,36 +28,44 @@ public class JumpPad : MonoBehaviour
 
     private void ActivatePad(Collider2D collision)
     {
-        // 1. Якщо ЦЕЙ конкретний пад уже спрацював від першого колайдера — другий колайдер куба ігнорується
-        if (hasTriggered) return;
-
         PlayerController player = collision.GetComponentInParent<PlayerController>();
         if (player == null && !collision.CompareTag("Player")) return;
+
+        // Два колайдери гравця входять у пад в одному фізичному кроці: другий вхід ігноруємо.
+        // Новий дотик у наступних кроках (гравець вилетів і повернувся) спрацьовує знову.
+        if (Mathf.Approximately(Time.fixedTime, lastTriggerFixedTime))
+        {
+            if (debugLog) Debug.Log("[JumpPad] " + name + ": ігнор (той самий фізичний крок)", this);
+            return;
+        }
+
+        if (cooldown > 0f && Time.time - lastTriggerTime < cooldown)
+        {
+            if (debugLog) Debug.Log("[JumpPad] " + name + ": ігнор (cooldown)", this);
+            return;
+        }
 
         Rigidbody2D rb = (player != null) ? player.GetComponent<Rigidbody2D>() : collision.GetComponentInParent<Rigidbody2D>();
         if (rb == null) return;
 
-        // Блокуємо повторне спрацьовування ТІЛЬКИ цього пада
-        hasTriggered = true;
+        lastTriggerTime = Time.time;
+        lastTriggerFixedTime = Time.fixedTime;
 
-        // 2. Змінюємо гравітацію
+        // Змінюємо гравітацію
         if (flipsGravity && player != null)
         {
             player.FlipGravity();
         }
 
-        // 3. Штовхаємо куб у напрямку нової гравітації
+        // Штовхаємо куб
         float currentGravityDir = Mathf.Sign(rb.gravityScale != 0 ? rb.gravityScale : 1f);
-        rb.linearVelocity = new Vector2(rb.linearVelocity.x, bounceVelocity * currentGravityDir);
-    }
 
-    private void OnTriggerExit2D(Collider2D collision)
-    {
-        // Коли куб злітає/з'їжджає з пада, скидаємо прапорець для наступного разу
-        PlayerController player = collision.GetComponentInParent<PlayerController>();
-        if (player != null || collision.CompareTag("Player"))
-        {
-            hasTriggered = false;
-        }
+        // Блакитний пад: гравітація вже перевернулася, тож штовхаємо до НОВОЇ землі (проти старого напрямку)
+        if (flipsGravity && player != null) currentGravityDir = -player.GravityDir;
+
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, bounceVelocity * currentGravityDir);
+
+        if (debugLog) Debug.Log("[JumpPad] " + name + ": спрацював, vy=" + rb.linearVelocity.y.ToString("F1")
+                                + ", flips=" + flipsGravity, this);
     }
 }

@@ -178,6 +178,8 @@ MonoBehaviour:
   - {fileID: 1250609944}
   groundTilemaps: []
   groundBrightness: 0.35
+  groundColorMode: 0
+  groundColor: {r: 0.12, g: 0.08, b: 0.25, a: 1}
   patternHeightUnits: 12
   mirrorHorizontal: 1
   mirrorVertical: 0
@@ -186,6 +188,7 @@ MonoBehaviour:
   parallax: 1
   parallaxFactor: 0.2
   zPosition: 10
+  patternOffsetY: 0
 --- !u!61 &153071661 stripped
 BoxCollider2D:
   m_CorrespondingSourceObject: {fileID: 6010807790764142376, guid: f784966a5a5d51e44b2e8237ffd7e598, type: 3}
@@ -1254,6 +1257,10 @@ PrefabInstance:
     - target: {fileID: 102804723974367064, guid: f784966a5a5d51e44b2e8237ffd7e598, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 279279607493236689, guid: f784966a5a5d51e44b2e8237ffd7e598, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1376179140472902385, guid: f784966a5a5d51e44b2e8237ffd7e598, type: 3}
       propertyPath: m_LocalPosition.x

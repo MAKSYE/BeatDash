@@ -1264,6 +1264,7 @@ MonoBehaviour:
   parallax: 1
   parallaxFactor: 0.2
   zPosition: 10
+  patternOffsetY: 0
 --- !u!4 &576554941
 Transform:
   m_ObjectHideFlags: 0
@@ -15259,6 +15260,10 @@ PrefabInstance:
     - target: {fileID: 2152077384969159077, guid: 441cc133bf9d3e34d8ce0e7f575cf248, type: 3}
       propertyPath: ufoJumpForce
       value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 2152077384969159077, guid: 441cc133bf9d3e34d8ce0e7f575cf248, type: 3}
+      propertyPath: ufoTiltFactor
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 2152077384969159077, guid: 441cc133bf9d3e34d8ce0e7f575cf248, type: 3}
       propertyPath: showAutoMarkers
