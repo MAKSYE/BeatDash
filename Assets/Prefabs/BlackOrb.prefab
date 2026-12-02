@@ -162,7 +162,7 @@ MonoBehaviour:
     m_RotationOrder: 4
   flash: 1
   sprite: {fileID: 690920488397186763}
-  flashColor: {r: 1, g: 0.9803922, b: 0.9803922, a: 1}
+  flashColor: {r: 0.098039225, g: 0.09411766, b: 0.09411766, a: 1}
   flashStrength: 1
   givesTrail: 1
   customTrailColor: 1

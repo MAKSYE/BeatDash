@@ -162,15 +162,15 @@ MonoBehaviour:
     m_RotationOrder: 4
   flash: 1
   sprite: {fileID: 6700187872543627352}
-  flashColor: {r: 1, g: 0.9803922, b: 0.9803922, a: 1}
+  flashColor: {r: 0, g: 1, b: 1, a: 1}
   flashStrength: 1
   givesTrail: 1
   customTrailColor: 1
   trailColor: {r: 0, g: 1, b: 1, a: 1}
   sound: {fileID: 0}
   idleBreath: 1
-  idleAmount: 0.1
-  idleSpeed: 2.5
+  idleAmount: 0.3
+  idleSpeed: 3
 --- !u!61 &1851587961824220435
 BoxCollider2D:
   m_ObjectHideFlags: 0
