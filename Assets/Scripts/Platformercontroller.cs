@@ -3,6 +3,7 @@ using UnityEngine;
 // Рух гравця в режимі платформера: A/D або стрілки, стрибок Space/W/Стрілка вгору.
 // Не вішай разом із PlayerController (це окремий гравець для окремої сцени).
 // Їздить разом із MovingPlatform (бере її швидкість, коли стоїть на ній).
+// Рухається повільніше на блоках зі SurfaceModifier (болото, липка підлога).
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlatformerController : MonoBehaviour
 {
@@ -43,6 +44,8 @@ public class PlatformerController : MonoBehaviour
     private bool isJumping;
     private float controlLockTimer;       // після удару керування блокується на мить
     private MovingPlatform currentPlatform;   // платформа під ногами (якщо є)
+    private float surfaceSpeed = 1f;      // множник швидкості поверхні під ногами
+    private float surfaceJump = 1f;       // множник стрибка поверхні під ногами
 
     public bool IsGrounded { get { return isGrounded; } }
 
@@ -112,7 +115,7 @@ public class PlatformerController : MonoBehaviour
         // горизонталь: рахуємо швидкість відносно платформи, потім додаємо її рух
         vx -= platVel.x;
 
-        float target = inputX * moveSpeed;
+        float target = inputX * moveSpeed * surfaceSpeed;   // surfaceSpeed = 1, якщо ми не на особливій поверхні
         float rate = Mathf.Abs(target) > 0.01f ? acceleration : deceleration;
         if (!isGrounded) rate *= airControl;
         vx = Mathf.MoveTowards(vx, target, rate * Time.fixedDeltaTime);
@@ -129,7 +132,7 @@ public class PlatformerController : MonoBehaviour
         // стрибок
         if (jumpBufferCounter > 0f && coyoteCounter > 0f)
         {
-            vy = jumpForce + Mathf.Max(0f, platVel.y);
+            vy = jumpForce * surfaceJump + Mathf.Max(0f, platVel.y);
             jumpBufferCounter = 0f;
             coyoteCounter = 0f;
             isJumping = true;
@@ -151,6 +154,8 @@ public class PlatformerController : MonoBehaviour
     {
         currentPlatform = null;
         isGrounded = false;
+        surfaceSpeed = 1f;
+        surfaceJump = 1f;
         if (col == null) return;
 
         Bounds b = col.bounds;
@@ -162,14 +167,24 @@ public class PlatformerController : MonoBehaviour
 
         foreach (Collider2D h in hits)
         {
-            MovingPlatform p = h.GetComponentInParent<MovingPlatform>();
-            if (p != null) { currentPlatform = p; break; }
+            if (currentPlatform == null) currentPlatform = h.GetComponentInParent<MovingPlatform>();
+
+            // особлива поверхня: беремо найповільнішу, якщо гравець стоїть на кількох відразу
+            SurfaceModifier m = h.GetComponentInParent<SurfaceModifier>();
+            if (m != null)
+            {
+                surfaceSpeed = Mathf.Min(surfaceSpeed, m.speedMultiplier);
+                surfaceJump = Mathf.Min(surfaceJump, m.jumpMultiplier);
+            }
         }
 
         // на землі лише коли не летимо вгору відносно опори
         // (щоб одразу після стрибка не скидався coyote time)
         float platVy = currentPlatform != null ? currentPlatform.Velocity.y : 0f;
         isGrounded = rb.linearVelocity.y - platVy <= 0.1f;
+
+        // у повітрі множники не діють
+        if (!isGrounded) { surfaceSpeed = 1f; surfaceJump = 1f; }
     }
 
     void OnGUI()
@@ -180,7 +195,8 @@ public class PlatformerController : MonoBehaviour
             "canControl=" + canControl + " | paused=" + PauseMenu.isPaused + " | timeScale=" + Time.timeScale
             + "\ninputX=" + inputX + " | grounded=" + isGrounded + " | vel=" + rb.linearVelocity
             + " | simulated=" + rb.simulated + " | bodyType=" + rb.bodyType
-            + " | platform=" + (currentPlatform != null ? currentPlatform.name : "-"));
+            + " | platform=" + (currentPlatform != null ? currentPlatform.name : "-")
+            + " | surface speed=" + surfaceSpeed + " jump=" + surfaceJump);
     }
 
     // Викликається PlayerHealth при ударі

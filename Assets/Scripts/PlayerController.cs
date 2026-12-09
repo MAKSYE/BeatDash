@@ -240,9 +240,9 @@ public partial class PlayerController : MonoBehaviour
 
         bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
-        jumpHeld = Input.GetKey(KeyCode.Space) || (Input.GetMouseButton(0) && !overUI);
+        jumpHeld = Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.UpArrow) || (Input.GetMouseButton(0) && !overUI);
 
-        bool pressedNow = Input.GetKeyDown(KeyCode.Space) || (Input.GetMouseButtonDown(0) && !overUI);
+        bool pressedNow = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow) || (Input.GetMouseButtonDown(0) && !overUI);
         if (pressedNow) jumpBufferTimer = JumpBufferTime;
         else jumpBufferTimer -= Time.deltaTime;
 

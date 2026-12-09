@@ -26,6 +26,12 @@ public class GameManager : MonoBehaviour
     public int gemsRequired = 0;          // скільки кристалів потрібно для виходу (0 = не потрібні)
     public TMP_Text gemsText;             // необов'язково: лічильник на екрані
 
+    [Header("Зірки (за проходження)")]
+    [Tooltip("Скільки монет треба зібрати за проходження, щоб отримати +1 зірку. 0 = не використовувати")]
+    public int coinsForStar = 0;
+    [Tooltip("За який час у секундах треба пройти, щоб отримати +1 зірку (зручно для платформера). 0 = не використовувати")]
+    public float parTimeSeconds = 0f;
+
     public int GemsCollected { get; private set; }
     public bool HasEnoughGems { get { return GemsCollected >= gemsRequired; } }
 
@@ -49,8 +55,15 @@ public class GameManager : MonoBehaviour
         UISound.Play(levelCompleteSound);
 
         // зараховуємо проходження (у практиці не рахується)
+        // 1 зірка за саме проходження, +1 за монети, +1 за час (кожна додаткова умова необов'язкова)
         if (!PlayerController.PracticeActive)
-            LevelStats.RegisterCompletion(SceneManager.GetActiveScene().name);
+        {
+            int stars = 1;
+            if (coinsForStar > 0 && LevelStats.RunCoins >= coinsForStar) stars++;
+            if (parTimeSeconds > 0f && LevelStats.RunTime <= parTimeSeconds) stars++;
+
+            LevelStats.RegisterCompletion(SceneManager.GetActiveScene().name, stars);
+        }
 
         if (levelCompletePanel != null)
         {

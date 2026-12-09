@@ -24,12 +24,15 @@ public class LevelCard : MonoBehaviour
     [Header("Монети рівня")]
     [Tooltip("Скільки монет у цьому рівні. 0 = не показувати лічильник")]
     public int coinsTotal = 3;
+    [Tooltip("true = замість монет показувати найкращий час (для платформера)")]
+    public bool showBestTime = false;
 
     [Header("UI")]
     public TMP_Text titleText;
     public TMP_Text attemptsText;
     public TMP_Text percentText;
-    public TMP_Text coinsText;
+    public TMP_Text coinsText;             // монети рівня АБО найкращий час (якщо Show Best Time)
+    public TMP_Text starsText;             // необов'язково: зірки цього рівня
     public TMP_Text lockedText;            // пояснення, чому рівень закритий (лежить усередині lockedOverlay)
     public GameObject progressBarRoot;     // уся смужка (фон + заповнення), щоб ховати її, коли showPercent = false
     public Image progressFill;             // варіант 1: Image Type = Filled, Fill Method = Horizontal
@@ -42,6 +45,10 @@ public class LevelCard : MonoBehaviour
     public string attemptsFormat = "Спроби: {0}";
     public string percentFormat = "{0}%";
     public string coinsFormat = "Монети: {0}/{1}";
+    public string bestTimeFormat = "Best time: {0}";
+    public string noTimeText = "--:--";
+    public string starsFormat = "Зірки: {0}/{1}";
+    public int maxStars = 3;
     public string completedLabel = "Пройдено";
     public string notCompletedLabel = "Не пройдено";
     public string lockedPreviousText = "Спершу пройди попередній рівень";
@@ -105,13 +112,23 @@ public class LevelCard : MonoBehaviour
         }
 
         // монети рівня
-        if (coinsText != null)
+        if (coinsText != null && showBestTime)
+        {
+            coinsText.gameObject.SetActive(true);
+            float bestTime = LevelStats.GetBestTime(sceneName);
+            coinsText.text = string.Format(bestTimeFormat, bestTime > 0f ? LevelStats.FormatTime(bestTime) : noTimeText);
+        }
+        else if (coinsText != null)
         {
             bool showCoins = coinsTotal > 0;
             coinsText.gameObject.SetActive(showCoins);
             if (showCoins)
                 coinsText.text = string.Format(coinsFormat, Mathf.Min(LevelStats.GetCoins(sceneName), coinsTotal), coinsTotal);
         }
+
+        // зірки рівня
+        if (starsText != null)
+            starsText.text = string.Format(starsFormat, LevelStats.GetStars(sceneName), maxStars);
 
         // замок й пояснення
         if (lockedOverlay != null) lockedOverlay.SetActive(!unlocked);

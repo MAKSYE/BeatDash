@@ -46,6 +46,8 @@ public class LevelStatsTracker : MonoBehaviour
     {
         if (PlayerController.PracticeActive) return;   // у практиці прогрес не зараховується
 
+        LevelStats.RunTime += Time.deltaTime;   // час спроби (на паузі timeScale = 0, тож час стоїть)
+
         float percent;
 
         if (levelProgress != null && levelProgress.IsValid)
