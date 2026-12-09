@@ -256,8 +256,8 @@ public partial class PlayerController
         if (!showPracticeHint || !practiceActive) return;
 
         GUI.Label(new Rect(10f, 10f, 700f, 24f),
-            "PRACTICE | " + placeCheckpointKey + ": чекпоінт | " + removeCheckpointKey + ": видалити | "
-            + toggleAutoCheckpointKey + ": авто " + (autoEnabled ? "УВІМК" : "ВИМК") + " | "
-            + togglePracticeKey + ": вийти | чекпоінтів: " + checkpoints.Count);
+            "PRACTICE | " + placeCheckpointKey + ": checkpoint | " + removeCheckpointKey + ": delete | "
+            + toggleAutoCheckpointKey + ": auto " + (autoEnabled ? "ON" : "OFF") + " | "
+            + togglePracticeKey + ": exit | checkpoints: " + checkpoints.Count);
     }
 }

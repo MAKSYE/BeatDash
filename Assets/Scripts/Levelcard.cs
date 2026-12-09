@@ -51,7 +51,7 @@ public class LevelCard : MonoBehaviour
     public int maxStars = 3;
     public string completedLabel = "Пройдено";
     public string notCompletedLabel = "Не пройдено";
-    public string lockedPreviousText = "Спершу пройди попередній рівень";
+    public string lockedPreviousText = "First, complete the previous level.";
     public string lockedCoinsFormat = "Потрібно монет: {0} (є {1})";
 
     private bool unlocked = true;

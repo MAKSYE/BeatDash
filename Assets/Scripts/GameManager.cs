@@ -117,8 +117,8 @@ public class GameManager : MonoBehaviour
         if (gemsText == null) return;
 
         gemsText.text = gemsRequired > 0
-            ? "Кристали: " + GemsCollected + "/" + gemsRequired
-            : "Кристали: " + GemsCollected;
+            ? "Gems: " + GemsCollected + "/" + gemsRequired
+            : "Gems: " + GemsCollected;
     }
 
     // Цю функцію ми прив'яжемо до кнопки Restart
