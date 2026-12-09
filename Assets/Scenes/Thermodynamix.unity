@@ -15838,7 +15838,7 @@ Tilemap:
       serializedVersion: 2
       m_TileIndex: 0
       m_TileSpriteIndex: 0
-      m_TileMatrixIndex: 39
+      m_TileMatrixIndex: 40
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
@@ -15928,7 +15928,7 @@ Tilemap:
       serializedVersion: 2
       m_TileIndex: 0
       m_TileSpriteIndex: 0
-      m_TileMatrixIndex: 0
+      m_TileMatrixIndex: 41
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
@@ -15938,7 +15938,7 @@ Tilemap:
       serializedVersion: 2
       m_TileIndex: 0
       m_TileSpriteIndex: 0
-      m_TileMatrixIndex: 0
+      m_TileMatrixIndex: 41
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
@@ -18186,7 +18186,7 @@ Tilemap:
     m_Data: {fileID: 229215520534054086, guid: eb1f816f8f5436742823191f731b4356, type: 3}
   m_TileMatrixArray:
   - serializedVersion: 2
-    m_RefCount: 153
+    m_RefCount: 151
     m_Data:
       e00: 1
       e01: 0
@@ -18518,7 +18518,7 @@ Tilemap:
       e10: 0
       e11: -1
       e12: 0
-      e13: 0.11567736
+      e13: 0.31531477
       e20: 0
       e21: 0
       e22: 1
@@ -18537,7 +18537,7 @@ Tilemap:
       e10: 0
       e11: 1
       e12: 0
-      e13: -0.20989466
+      e13: -0.338233
       e20: 0
       e21: 0
       e22: 1
@@ -18556,7 +18556,7 @@ Tilemap:
       e10: 0
       e11: 1
       e12: 0
-      e13: -0.20390463
+      e13: -0.33224297
       e20: 0
       e21: 0
       e22: 1
@@ -18594,7 +18594,7 @@ Tilemap:
       e10: 0
       e11: -1
       e12: 0
-      e13: 0.10639906
+      e13: 0.30603647
       e20: 0
       e21: 0
       e22: 1
@@ -18613,7 +18613,7 @@ Tilemap:
       e10: 0
       e11: 1
       e12: 0
-      e13: -0.21588516
+      e13: -0.3442235
       e20: 0
       e21: 0
       e22: 1
@@ -18917,7 +18917,26 @@ Tilemap:
       e10: 0
       e11: 1
       e12: 0
-      e13: -0.1979146
+      e13: -0.32625294
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+  - serializedVersion: 2
+    m_RefCount: 0
+    m_Data:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0.21984863
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
       e20: 0
       e21: 0
       e22: 1
@@ -18936,7 +18955,7 @@ Tilemap:
       e10: 0
       e11: 1
       e12: 0
-      e13: -0.1919241
+      e13: -0.32026243
       e20: 0
       e21: 0
       e22: 1
@@ -18946,12 +18965,12 @@ Tilemap:
       e32: 0
       e33: 1
   - serializedVersion: 2
-    m_RefCount: 0
+    m_RefCount: 2
     m_Data:
       e00: 1
       e01: 0
       e02: 0
-      e03: 0.28979492
+      e03: 0.23144531
       e10: 0
       e11: 1
       e12: 0
