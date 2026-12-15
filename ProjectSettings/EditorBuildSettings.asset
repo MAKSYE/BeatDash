@@ -9,10 +9,10 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: 32cc2c5f1640d0f4bbbbb206687e5116
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
+    path: Assets/Scenes/StereoMadness.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   - enabled: 1
-    path: Assets/Scenes/Platformer.unity
+    path: Assets/Scenes/Dungeon.unity
     guid: a1c191c57c45d3d45a6f69c34c9bfe06
   - enabled: 1
     path: Assets/Scenes/LevelSelect.unity

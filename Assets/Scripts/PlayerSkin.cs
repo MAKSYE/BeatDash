@@ -38,6 +38,10 @@ public class PlayerSkin : MonoBehaviour
     public Sprite waveSprite;               // порожньо = лишається спрайт куба
     public Color waveColor = Color.white;   // колір хвилі (діє, лише коли призначено спрайт)
 
+    [Header("Blink")]
+    public Sprite blinkSprite;              // порожньо = лишається спрайт куба
+    public Color blinkColor = Color.white;  // колір Blink (діє, лише коли призначено спрайт)
+
     [Header("Куди ставити")]
     public SpriteRenderer target;           // SpriteRenderer на дочірньому Visual; якщо порожньо, знайдеться сам
 
@@ -104,6 +108,12 @@ public class PlayerSkin : MonoBehaviour
             case PlayerMode.Ball:
                 target.sprite = ballSprite != null ? ballSprite : cubeSprite;
                 target.color = ballSprite != null ? ballColor : cubeColor;
+                innerCube.gameObject.SetActive(false);
+                break;
+
+            case PlayerMode.Blink:
+                target.sprite = blinkSprite != null ? blinkSprite : cubeSprite;
+                target.color = blinkSprite != null ? blinkColor : cubeColor;
                 innerCube.gameObject.SetActive(false);
                 break;
 

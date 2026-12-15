@@ -10,7 +10,7 @@ public class LevelCard : MonoBehaviour
 {
     [Header("Рівень")]
     [Tooltip("Назва файлу сцени рівня (вона має бути в Build Settings)")]
-    public string sceneName = "SampleScene";
+    public string sceneName = "StereoMadness";
     public string displayName = "Stereo Madness";
     [Tooltip("false = у рівня немає відсотка (наприклад, платформер): смужка ховається, пишеться лише 'Пройдено' або 'Не пройдено'")]
     public bool showPercent = true;
