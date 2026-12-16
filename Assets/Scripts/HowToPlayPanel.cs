@@ -14,16 +14,26 @@ using UnityEngine.InputSystem;
 /// бо панель вимикається. Кнопку HOW TO PLAY підключи на метод Open().
 ///
 /// Сторінка = заголовок + необов'язковий вступний текст (body) + рядки (entries):
-/// у кожному рядку іконка ЗЛІВА й опис СПРАВА.
+/// у кожному рядку іконка (або кілька іконок) ЗЛІВА й опис СПРАВА.
 /// </summary>
 public class HowToPlayPanel : MonoBehaviour
 {
+    [Serializable]
+    public class IconItem
+    {
+        public Sprite sprite;
+        [Tooltip("Колір іконки (як Color у SpriteRenderer на об'єкті). Alpha 0 = білий, без зміни")]
+        public Color tint = Color.white;
+    }
+
     [Serializable]
     public class Entry
     {
         public Sprite icon;                 // порожньо = місце під іконку лишається, але картинки нема
         [Tooltip("Колір іконки (як Color у SpriteRenderer на об'єкті). Для сірих/білих спрайтів. Alpha 0 = білий, без зміни")]
         public Color tint = Color.white;
+        [Tooltip("Додаткові іконки поруч з основною (наприклад, кілька порталів в одному рядку)")]
+        public IconItem[] extraIcons;
         [TextArea(1, 4)] public string text;
     }
 
@@ -174,7 +184,7 @@ public class HowToPlayPanel : MonoBehaviour
 
     GameObject CreateRow(Entry e)
     {
-        // рядок: [іконка] [текст]
+        // рядок: [контейнер іконок] [текст]
         GameObject row = new GameObject("Entry", typeof(RectTransform));
         row.transform.SetParent(entriesRoot, false);
 
@@ -186,23 +196,30 @@ public class HowToPlayPanel : MonoBehaviour
         h.childForceExpandWidth = false;
         h.childForceExpandHeight = false;
 
-        // іконка
-        GameObject iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-        iconGo.transform.SetParent(row.transform, false);
+        // контейнер для однієї або кількох іконок зліва
+        GameObject iconsBox = new GameObject("Icons", typeof(RectTransform));
+        iconsBox.transform.SetParent(row.transform, false);
 
-        Image img = iconGo.GetComponent<Image>();
-        img.sprite = e.icon;
-        img.color = e.tint.a > 0f ? e.tint : Color.white;   // alpha 0 (нове поле за замовчуванням) = без тонування
-        img.preserveAspect = true;
-        img.raycastTarget = false;
-        img.enabled = e.icon != null;       // без картинки місце лишається, текст вирівняний
+        HorizontalLayoutGroup iconsLayout = iconsBox.AddComponent<HorizontalLayoutGroup>();
+        iconsLayout.childAlignment = TextAnchor.MiddleLeft;
+        iconsLayout.spacing = 8f;
+        iconsLayout.childControlWidth = true;
+        iconsLayout.childControlHeight = true;
+        iconsLayout.childForceExpandWidth = false;
+        iconsLayout.childForceExpandHeight = false;
 
-        LayoutElement iconLayout = iconGo.GetComponent<LayoutElement>();
-        iconLayout.minWidth = iconSize;
-        iconLayout.minHeight = iconSize;
-        iconLayout.preferredWidth = iconSize;
-        iconLayout.preferredHeight = iconSize;
-        iconLayout.flexibleWidth = 0f;
+        // основна іконка (створюється завжди, щоб зберігати вирівнювання)
+        AddIconToBox(iconsBox.transform, e.icon, e.tint);
+
+        // додаткові іконки, якщо додані в Inspector
+        if (e.extraIcons != null)
+        {
+            foreach (IconItem extra in e.extraIcons)
+            {
+                if (extra != null && extra.sprite != null)
+                    AddIconToBox(iconsBox.transform, extra.sprite, extra.tint);
+            }
+        }
 
         // текст
         GameObject textGo = new GameObject("Text", typeof(RectTransform), typeof(LayoutElement));
@@ -223,6 +240,26 @@ public class HowToPlayPanel : MonoBehaviour
         textGo.GetComponent<LayoutElement>().flexibleWidth = 1f;
 
         return row;
+    }
+
+    void AddIconToBox(Transform parent, Sprite sprite, Color tint)
+    {
+        GameObject iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+        iconGo.transform.SetParent(parent, false);
+
+        Image img = iconGo.GetComponent<Image>();
+        img.sprite = sprite;
+        img.color = tint.a > 0f ? tint : Color.white;   // alpha 0 (нове поле за замовчуванням) = без тонування
+        img.preserveAspect = true;
+        img.raycastTarget = false;
+        img.enabled = sprite != null;                   // без картинки місце лишається, текст вирівняний
+
+        LayoutElement iconLayout = iconGo.GetComponent<LayoutElement>();
+        iconLayout.minWidth = iconSize;
+        iconLayout.minHeight = iconSize;
+        iconLayout.preferredWidth = iconSize;
+        iconLayout.preferredHeight = iconSize;
+        iconLayout.flexibleWidth = 0f;
     }
 
     void StartFade(float from, float to, bool disableAfter)

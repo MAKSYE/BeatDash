@@ -646,79 +646,115 @@ MonoBehaviour:
     entries:
     - icon: {fileID: -6898147561460806757, guid: 253773ae1c3fd384787c17a97ee3daf5, type: 3}
       tint: {r: 0.49803922, g: 1, b: 0, a: 1}
+      extraIcons: []
       text: <b>Cube</b> - jumps from the ground.
     - icon: {fileID: 5307185714078801750, guid: 9c6994c9c961a614c9e5dbdbec8d739f, type: 3}
       tint: {r: 0.49411768, g: 1, b: 0, a: 1}
+      extraIcons: []
       text: <b>Ship</b> - hold to fly up, release to fall.
     - icon: {fileID: 2676159555221356526, guid: 76eaee19b2a86be48aa0a32ec00f098b, type: 3}
       tint: {r: 0.4901961, g: 1, b: 0, a: 1}
+      extraIcons: []
       text: <b>UFO</b> - every click is a small hop in the air.
     - icon: {fileID: -2665236257581133095, guid: e9875875c5c473d479e011d49649d035, type: 3}
       tint: {r: 0.48627454, g: 1, b: 0, a: 1}
+      extraIcons: []
       text: <b>Ball</b> - a click flips gravity (ground becomes ceiling).
     - icon: {fileID: -4003080619333255415, guid: 5d86368fc587ad34b9c6d5d9243aeb20, type: 3}
       tint: {r: 0.48235297, g: 1, b: 0, a: 1}
+      extraIcons: []
       text: <b>Wave</b> - hold to go up diagonally, release to go down.
     - icon: {fileID: -6898147561460806757, guid: 253773ae1c3fd384787c17a97ee3daf5, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Blink</b> - a click teleports you forward and collects coins on the way.
   - title: ORBS
     body: 'Press the button while touching an orb in the air:'
     entries:
     - icon: {fileID: -3757705452944534365, guid: 9428cf7facee3c94d9de070f1137eb38, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <color=#FFD400><b>Yellow orb</b></color> - extra jump.
     - icon: {fileID: 3506077308637926039, guid: b527509cff9318f47b5e7bc0d6546692, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <color=#FF66CC><b>Pink orb</b></color> - small extra jump.
     - icon: {fileID: -5118820480422394934, guid: 92ea6faaf2fe8e044b81e94fa5df6a84, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <color=#33AAFF><b>Blue orb</b></color> - flips gravity.
     - icon: {fileID: 21300000, guid: 8206dd17441ef9345b25c2e380a2a5df, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <color=#33DD55><b>Green orb</b></color> - flips gravity and pushes you.
     - icon: {fileID: 21300000, guid: 45acab1d9004aa7479cd33960ef15084, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Black orb</b> - pushes you down to the ground.
     - icon: {fileID: -3757705452944534365, guid: 9428cf7facee3c94d9de070f1137eb38, type: 3}
       tint: {r: 0.5411765, g: 0.16862746, b: 0.8862745, a: 1}
+      extraIcons: []
       text: <b>Reverse orb</b> - turns your running direction around.
   - title: PADS AND PORTALS
     body: 
     entries:
     - icon: {fileID: -341761288365396371, guid: 19f59c1b77531ff4f9c9cd644111d76b, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Jump pad</b> - launches you on touch, no button needed.
     - icon: {fileID: -5118820480422394934, guid: 92ea6faaf2fe8e044b81e94fa5df6a84, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Blue pad</b> - launches you and flips gravity.
-    - icon: {fileID: 0}
+    - icon: {fileID: 7173362910963527561, guid: e2c0b9444b3a818489f429b3957d1171, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons:
+      - sprite: {fileID: -8199623237652233017, guid: 720dc585dd48a2f44bad940f3bf73abb, type: 3}
+        tint: {r: 0, g: 0, b: 0, a: 0}
+      - sprite: {fileID: -6509161592154863407, guid: bbb4ed83b605ca744b37b165ff92cfc5, type: 3}
+        tint: {r: 0, g: 0, b: 0, a: 0}
+      - sprite: {fileID: 8052982585433051085, guid: dd3d7dfda3c322a409cbebc9aff8c2e4, type: 3}
+        tint: {r: 0, g: 0, b: 0, a: 0}
+      - sprite: {fileID: 6772834346279343578, guid: f38af2be012656249966e220b122fe5c, type: 3}
+        tint: {r: 0, g: 0, b: 0, a: 0}
       text: <b>Mode portal</b> - changes your mode.
-    - icon: {fileID: 0}
+    - icon: {fileID: -4954253013706526259, guid: 81767d03af2e9e54dbfe87277ceb3edc, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons:
+      - sprite: {fileID: -1302854588707397528, guid: c2d0ce4352507e347b8a622bf73602a4, type: 3}
+        tint: {r: 0, g: 0, b: 0, a: 0}
       text: <b>Gravity portal</b> - normal or reversed gravity.
-    - icon: {fileID: 0}
+    - icon: {fileID: -7666131090848492583, guid: aad7345447c41714d9c7c9a7d58c9f7f, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons:
+      - sprite: {fileID: 2306166363333048298, guid: d7ff1b06140e6ae4caf54a10766258a3, type: 3}
+        tint: {r: 0, g: 0, b: 0, a: 0}
+      - sprite: {fileID: 21300000, guid: e3f76126d136b5b408a1d0ddace54a3e, type: 3}
+        tint: {r: 0, g: 0, b: 0, a: 0}
+      - sprite: {fileID: 21300000, guid: b82a4006f5d5d1c4ba7223d372e0a88e, type: 3}
+        tint: {r: 0, g: 0, b: 0, a: 0}
+      - sprite: {fileID: 4900226843678217473, guid: bba94a13f5a0a8c478e4c8d0d9ba689c, type: 3}
+        tint: {r: 0, g: 0, b: 0, a: 0}
       text: <b>Speed portal</b> - slower or faster run.
-    - icon: {fileID: 0}
+    - icon: {fileID: -328981780856724420, guid: 550df260435b45b4a846718fa02c2cc2, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Size portal</b> - makes you mini (smaller, lower jump).
   - title: HAZARDS AND GOALS
     body: 'Learn the rhythm: obstacles are placed on the beat.'
     entries:
-    - icon: {fileID: 0}
+    - icon: {fileID: 4482222895241928292, guid: ca870ddcf4e950d4f87ab60b715be23f, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Spike</b> - touch it and you restart.
-    - icon: {fileID: 0}
+    - icon: {fileID: 229215520534054086, guid: eb1f816f8f5436742823191f731b4356, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Wall / block</b> - hitting the side kills you, landing on top is safe.
-    - icon: {fileID: 0}
+    - icon: {fileID: 1866236141766880884, guid: 33c13f2b620a2b54f9c30f17508aed92, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Coin</b> - collect coins to earn stars.
-    - icon: {fileID: 0}
-      tint: {r: 1, g: 1, b: 1, a: 1}
-      text: <b>Finish</b> - the end of the level.
   - title: 'PLATFORMER: BASICS'
     body: 'You control the hero directly.
 
@@ -726,50 +762,63 @@ MonoBehaviour:
 
       You have <b>3 HP</b>. Any damage costs 1 HP and sends you back to the last checkpoint.'
     entries:
-    - icon: {fileID: 0}
+    - icon: {fileID: 3244622203517571467, guid: e40bd471c57628c4c840194ff82454b6, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Gem</b> - collect the required gems to open the exit.
-    - icon: {fileID: 0}
+    - icon: {fileID: -3448120935943364757, guid: 2735052956856744cb17432a55ca51dd, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Checkpoint flag</b> - you return here after damage.
-    - icon: {fileID: 0}
+    - icon: {fileID: -2828486259269243792, guid: be7bcedf76912114abfdda86cccd1047, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Door</b> - press E to teleport.
-    - icon: {fileID: 0}
+    - icon: {fileID: 2404845037946478832, guid: 59129d25ed5a0ef44b2ba74ae49491a8, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons:
+      - sprite: {fileID: -5403186599612284206, guid: feb8a41bca96b1342bddd613fc48705b, type: 3}
+        tint: {r: 0, g: 0, b: 0, a: 0}
       text: <b>Exit</b> - closed until all required gems are collected.
   - title: 'PLATFORMER: DANGERS'
     body: 
     entries:
-    - icon: {fileID: 0}
+    - icon: {fileID: 4482222895241928292, guid: 3165a730d2545e14e94d314d7932fafc, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons:
+      - sprite: {fileID: 2716567429562583227, guid: 337e393b32b12444a9f056774ebd12f1, type: 3}
+        tint: {r: 0, g: 0, b: 0, a: 0}
       text: <b>Spikes and lava</b> - instant damage.
-    - icon: {fileID: 0}
-      tint: {r: 1, g: 1, b: 1, a: 1}
+    - icon: {fileID: -3937718267300712340, guid: 4872e3cf42763d047885cb3fad9a97d2, type: 3}
+      tint: {r: 0.8037735, g: 0.13800637, b: 0.13800637, a: 1}
+      extraIcons: []
       text: <b>Patrol enemy</b> - walks back and forth. Jump over it.
-    - icon: {fileID: 0}
+    - icon: {fileID: -7139159132071622749, guid: e4a671e40e9541e4cbcedb8233610351, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Chaser</b> - runs after you when it sees you.
-    - icon: {fileID: 0}
+    - icon: {fileID: 2323917800338813707, guid: cf5b16a71ab12924ebd6cf424567f302, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Turret</b> - shoots when you are in line of sight.
-    - icon: {fileID: 0}
-      tint: {r: 1, g: 1, b: 1, a: 1}
-      text: <b>Saw</b> - spins on its path. Time your jump.
   - title: 'PLATFORMER: PLATFORMS'
     body: 
     entries:
-    - icon: {fileID: 0}
+    - icon: {fileID: 5524253696037386625, guid: 722c329650fc58344809c7652277f23e, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Moving platform</b> - carries you along.
-    - icon: {fileID: 0}
+    - icon: {fileID: 8153057935515665951, guid: 420da0452434e5741a14aade1a9d6014, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Crumbling platform</b> - falls shortly after you step on it.
-    - icon: {fileID: 0}
+    - icon: {fileID: -341761288365396371, guid: 19f59c1b77531ff4f9c9cd644111d76b, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Bounce pad</b> - throws you high into the air.
-    - icon: {fileID: 0}
+    - icon: {fileID: 4701486842350757439, guid: 03d131c4bc8d685498b53ff00a915642, type: 3}
       tint: {r: 1, g: 1, b: 1, a: 1}
+      extraIcons: []
       text: <b>Slow ground</b> - slows your movement and jump.
 --- !u!1 &407774646
 GameObject:
